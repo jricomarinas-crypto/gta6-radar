@@ -131,9 +131,9 @@ def _lista(img, guion: dict, activo: int | None, hasta: int | None = None) -> No
         d.text((x0 + 40, y1 - 30), nota, font=font(F_BOLD, 26), fill=(161, 161, 176, 255), anchor="lb")
         y1 -= 50
     n = max(1, len(items))
-    pad = 26
+    pad = 18
     row = min(118, (y1 - y0 - 2 * pad) // n)
-    fs = max(30, min(48, int(row * 0.42)))
+    fs = max(34, min(50, int(row * 0.5)))  # legible en el móvil también con 6 filas
     for i, it in enumerate(items):
         if hasta is not None and i > hasta:
             break  # las filas de más abajo todavía no se han dicho

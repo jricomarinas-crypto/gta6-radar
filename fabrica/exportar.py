@@ -34,10 +34,13 @@ def _aviso(op: dict) -> str:
 
 
 def _creditos_txt(op: dict) -> str:
+    txt = ""
+    if any(c.get("fuente") == "gameplay propio" for c in op.get("creditos", [])):
+        txt += "Gameplay grabado por Punto de Control. Grand Theft Auto VI © Rockstar Games.\n\n"
     cr = [c for c in op.get("creditos", []) if c.get("fuente") == "Pexels" and c.get("autor")]
-    if not cr:
-        return ""
-    return "Vídeo de fondo: " + "; ".join(f"{c['autor']} (Pexels) {c.get('url', '')}".strip() for c in cr) + "\n\n"
+    if cr:
+        txt += "Vídeo de fondo: " + "; ".join(f"{c['autor']} (Pexels) {c.get('url', '')}".strip() for c in cr) + "\n\n"
+    return txt
 
 
 def _ia_paso(op: dict, plataforma: str) -> str:

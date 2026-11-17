@@ -1,6 +1,9 @@
-"""Vídeo de fondo real (b-roll): Miami y Florida, que es en lo que se inspira Leonida.
+"""Vídeo de fondo real.
 
 Fuentes, por orden:
+0. TU GAMEPLAY de GTA 6 en assets/gameplay/ (grabado por Javier desde el lanzamiento). Es la única excepción a la
+   regla «nada de material del juego»: es tuyo. Tráilers y vídeos de otros creadores siguen prohibidos.
+   Si una escena pide "broll": "persecución", se elige el clip cuyo nombre coincida (persecucion-coche.mp4).
 1. API de Pexels (gratis, licencia que permite uso comercial) si hay PEXELS_API_KEY en .env.
    Los clips se guardan en assets/broll/_pexels/ (fuera de git) con autor, URL y licencia en creditos.json,
    así que nunca se descarga dos veces lo mismo.
@@ -21,6 +24,8 @@ import requests
 from radar.config import ROOT, cfg, env
 
 CARPETA = ROOT / "assets" / "broll"
+GAMEPLAY = ROOT / "assets" / "gameplay"
+EXT_VIDEO = (".mp4", ".mov", ".m4v", ".webm")
 CACHE = CARPETA / "_pexels"
 API = "https://api.pexels.com/videos/search"
 LICENCIA = "Pexels License (uso comercial permitido, sin atribución obligatoria)"
@@ -86,7 +91,36 @@ def buscar_pexels(busqueda: str, cuantos: int) -> list[Path]:
     return out
 
 
+def _norm(t: str) -> str:
+    import unicodedata
+    return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+
+
+def gameplay_propio() -> list[Path]:
+    if not GAMEPLAY.is_dir():
+        return []
+    return sorted(p for p in GAMEPLAY.iterdir() if p.suffix.lower() in EXT_VIDEO and not p.name.startswith("."))
+
+
+def _elegir_gameplay(clips: list[Path], n: int, pedidas: list, rng) -> list[Path]:
+    """Un clip por tramo: el que coincida con lo que pide la escena (por nombre de archivo) o, si no, rotando."""
+    orden = clips[:]
+    rng.shuffle(orden)
+    out = []
+    for i in range(n):
+        q = pedidas[i] if i < len(pedidas) and pedidas[i] else None
+        palabras = [w for w in _norm(q).replace("-", " ").split() if len(w) >= 4] if q else []
+        hits = [c for c in clips if palabras and any(w in _norm(c.stem) for w in palabras)]
+        elegido = hits[i % len(hits)] if hits else orden[i % len(orden)]
+        if out and elegido == out[-1] and len(clips) > 1 and not hits:  # no repetir el mismo clip dos tramos seguidos
+            elegido = orden[(i + 1) % len(orden)]
+        out.append(elegido)
+    return out
+
+
 def credito(clip: Path) -> dict:
+    if clip.parent == GAMEPLAY:
+        return {"fuente": "gameplay propio", "archivo": clip.name}
     if clip.parent == CACHE:
         return {**_creditos().get(clip.stem, {}), "fuente": "Pexels"}
     return {"fuente": "propio", "archivo": clip.name}
@@ -97,6 +131,9 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None) -> 
     busquedas = _conf().get("busquedas") or ["Miami beach"]
     rng = random.Random(semilla)  # variación por pieza, pero reproducible
     pedidas = list(por_escena or [None] * n)
+    propio = gameplay_propio()
+    if propio:  # el gameplay de Javier manda: el vídeo entero con imágenes del juego
+        return _elegir_gameplay(propio, n, pedidas, rng), "gameplay propio de GTA 6"
     clips: list[Path] = []
     motivo = ""
     if env("PEXELS_API_KEY") or any(CACHE.glob("*.mp4")):

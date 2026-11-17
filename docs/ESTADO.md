@@ -156,8 +156,15 @@
 - Probado: 44 pruebas en verde; demos antes/después revisados (0 s, 1,5 s y mitad); podcast demo.
 - Sin cambiar el motor de vídeo (sigue ffmpeg) antes del 19.
 
+### Gameplay propio como fondo — HECHO (17-nov)
+- `assets/gameplay/` (fuera de git salvo el LEEME con cómo exportar de PS5 en 4K y nombrar los clips). Si hay clips,
+  la Fábrica los usa primero (antes que Pexels y el gráfico), elige por nombre lo que pide la escena (`"broll"`) y
+  no repite el mismo clip dos tramos seguidos. Los horizontales se recortan al centro a 1080×1920.
+- Descripción: «Gameplay grabado por Punto de Control. Grand Theft Auto VI © Rockstar Games.». Regla de AGENTS.md
+  actualizada: gameplay propio sí; tráilers, material de otros y logos de Rockstar no.
+- `tests/test_gameplay.py` (4) → 48 pruebas en verde; podcast demo OK.
+
 ### Pendiente
-- Carpeta `assets/gameplay/` para el gameplay propio desde el 19-nov (la parte de vídeos que queda).
 - Lo que pide Javier en megaprompt 2.0 (choques en su cabecera) y conectar YouTube Analytics (con su OK).
 
 ### Documentos

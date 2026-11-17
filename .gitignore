@@ -11,3 +11,7 @@ estudio/ideas/
 estudio/guiones/
 assets/broll/_pexels/
 .DS_Store
+
+# gameplay propio (pesa mucho; se queda en tu Mac)
+assets/gameplay/*
+!assets/gameplay/LEEME.md

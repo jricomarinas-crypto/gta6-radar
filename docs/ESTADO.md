@@ -138,7 +138,26 @@
 - Probado: `tests/test_lanzamiento.py` (2) + 38 = 40 en verde.
 - Pendiente: vídeos con gameplay propio y montaje profesional (propuesto como sesión aparte).
 
+### Fábrica: estándar «video-viral» — HECHO (17-nov)
+- Skill `.claude/skills/video-viral/SKILL.md` (gancho, ritmo, bucle, zonas seguras, frases prohibidas) y
+  `.claude/settings.json` con los plugins oficiales (frontend-design, security-guidance). Los de la comunidad
+  (Social Media Skills, Codesign, audit-suite, UI Design Review) ya están en la cuenta de Javier: no se registran
+  fuentes de GitHub sin verificar.
+- Estudio: rechaza (403) peticiones que no vengan de localhost (CSRF / DNS rebinding); `tests/test_servidor_origen.py`.
+- Montaje (`fabrica/formatos.py`): el primer fotograma es SOLO gancho + etiqueta; la lista/tabla se revela fila a fila
+  con la voz; cabecera por debajo de y=210 (marca, GTA 6 y etiqueta en una línea); subtítulos con 140 px a los lados;
+  planos de ≤ 2,8 s con barra de progreso; fondo gráfico con zoom lento; b-roll con fundidos de 0,25 s, color
+  uniforme y viñeta (`fabrica/broll.py`); render final CRF 18. Deja `<vídeo>.montaje.json` (fases, planos, cajas).
+- Calidad (`fabrica/calidad.py`): 5 avisos nuevos (primer fotograma, cambio cada ≤ 3 s, silencios > 0,6 s, cajas fuera
+  de zona segura, cierre en bucle). Salen en el Estudio y en `_revisar.md`; no bloquean.
+- Guiones (`fabrica/guion.py`, `/guiones-del-dia`): avisos si la primera frase no es el gancho, si falta la pregunta
+  abierta antes del segundo 3, si el final no es pregunta/bucle o si hay frases que delatan a la IA.
+- `tools/demo_fabrica.py`: renderiza los 3 demos y saca fotogramas (comparación en `output/demo_fabrica/`).
+- Probado: 44 pruebas en verde; demos antes/después revisados (0 s, 1,5 s y mitad); podcast demo.
+- Sin cambiar el motor de vídeo (sigue ffmpeg) antes del 19.
+
 ### Pendiente
+- Carpeta `assets/gameplay/` para el gameplay propio desde el 19-nov (la parte de vídeos que queda).
 - Lo que pide Javier en megaprompt 2.0 (choques en su cabecera) y conectar YouTube Analytics (con su OK).
 
 ### Documentos

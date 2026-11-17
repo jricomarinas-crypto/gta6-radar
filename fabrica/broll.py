@@ -124,18 +124,29 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None) -> 
     return clips, motivo + "vídeo real de fondo"
 
 
-def preparar_fondo(clips: list[Path], duraciones: list[float], salida: Path) -> Path:
-    """Une los clips en una pista vertical 1080×1920 de la duración exacta, un poco oscurecida y con un leve zoom."""
+def preparar_fondo(clips: list[Path], duraciones: list[float], salida: Path, transicion: float = 0.25) -> Path:
+    """Une los clips en una pista vertical 1080×1920 de la duración exacta: zoom lento, color uniforme, viñeta y
+    transiciones cortas (fundido de 0,25 s) entre clips. Los cortes caen donde cambia la frase."""
     cmd = ["ffmpeg", "-y", "-v", "error"]
     fc = []
+    n = len(clips)
     for i, (c, d) in enumerate(zip(clips, duraciones)):
-        d = max(0.4, d)
+        d = max(0.4, d) + (transicion if i < n - 1 else 0)  # cada clip dura un poco más para el fundido
         cmd += ["-stream_loop", "-1", "-t", f"{d:.3f}", "-i", str(c)]
         fc.append(f"[{i}:v]scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,"
                   f"zoompan=z='min(1.0+0.0006*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,"
-                  f"trim=duration={d:.3f},setpts=PTS-STARTPTS,eq=brightness=-0.07:saturation=1.08,setsar=1[c{i}]")
-    fc.append("".join(f"[c{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=0[v]")
+                  f"trim=duration={d:.3f},setpts=PTS-STARTPTS,eq=brightness=-0.06:saturation=1.10:contrast=1.04,"
+                  f"vignette=PI/5,setsar=1,format=yuv420p[c{i}]")
+    if n == 1:
+        fc.append("[c0]null[v]")
+    else:
+        acc, offset = "c0", 0.0
+        for i in range(1, n):
+            offset += max(0.4, duraciones[i - 1])
+            fuera = "v" if i == n - 1 else f"x{i}"
+            fc.append(f"[{acc}][c{i}]xfade=transition=fade:duration={transicion}:offset={offset:.3f}[{fuera}]")
+            acc = fuera
     cmd += ["-filter_complex", ";".join(fc), "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "veryfast",
-            "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", str(salida)]
+            "-crf", "16", "-pix_fmt", "yuv420p", "-r", "30", str(salida)]
     subprocess.run(cmd, check=True)
     return salida

@@ -55,6 +55,8 @@ def render_version(con, vid: str) -> dict:
         srt = formatos.escribir_srt(lines, work / "subtitulos.srt")
         destino = work / "video.mp4"
         shutil.move(video, destino)
+        if video.with_suffix(".montaje.json").exists():  # fases, planos y cajas: los usa calidad.py
+            shutil.move(video.with_suffix(".montaje.json"), destino.with_suffix(".montaje.json"))
         shutil.move(portada, work / "portada.jpg")
     except Exception as e:  # noqa: BLE001
         raise FalloMontaje(f"El montaje falló ({e.__class__.__name__}: {e}). Puedes reintentar: las voces ya están guardadas.") from e

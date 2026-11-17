@@ -13,6 +13,7 @@ import re
 import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fabrica import cola
 from radar import dashboard
@@ -23,6 +24,10 @@ from . import api_canal, api_investigar, db, flujo, ideas, rutas
 SITE = DATA_DIR / "estudio_site"
 RE_ID = re.compile(r"^[0-9a-f]{6}$")
 RE_VERSION = re.compile(r"^([0-9a-f]{6})-v(\d{1,3})$")
+# Solo se aceptan peticiones dirigidas a tu Mac (127.0.0.1/localhost) y hechas desde una página tuya en localhost.
+# Evita que una web cualquiera abierta en el navegador envíe órdenes al Estudio (CSRF) o lea sus datos
+# cambiando la dirección a la que apunta su dominio (DNS rebinding).
+HOSTS_LOCALES = {"localhost", "127.0.0.1"}
 
 
 def _ideas() -> tuple[list[dict], bool]:
@@ -54,6 +59,16 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         if args and str(args[1]).startswith("5"):
             super().log_message(fmt, *args)
+
+    def _origen_ok(self) -> bool:
+        host = urlparse("//" + (self.headers.get("Host") or "")).hostname
+        if host not in HOSTS_LOCALES:
+            return False
+        origen = self.headers.get("Origin")
+        return not origen or urlparse(origen).hostname in HOSTS_LOCALES
+
+    def _rechazar(self):
+        self._json({"error": "Petición rechazada: el Estudio solo acepta órdenes desde localhost."}, 403)
 
     def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None):
         self.send_response(code)
@@ -95,6 +110,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------------------------------------------------- GET
     def do_GET(self):
+        if not self._origen_ok():
+            return self._rechazar()
         path = self.path.split("?")[0]
         try:
             if path in ("/", "/index.html"):
@@ -154,6 +171,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------------------------------------------------- POST
     def do_POST(self):
+        if not self._origen_ok():
+            return self._rechazar()
         path = self.path.split("?")[0]
         con = db.connect()
         m = re.match(r"^/api/piezas/([0-9a-f]{6})/voz/(\d{1,2})$", path)

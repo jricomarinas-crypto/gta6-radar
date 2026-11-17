@@ -371,7 +371,7 @@ def _concat_file(items: list[tuple[Path, float]], path: Path) -> Path:
 
 def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wave_box: tuple, duration: float,
                    bar_color: str = PINK, audio_ss: float = 0.0, fade: bool = False, lufs: float = -15,
-                   fondo: Path | None = None):
+                   fondo: Path | None = None, crf: int = 21):
     """fondo: vídeo de fondo opcional (W×H, ya con la duración justa). Si se da, los fotogramas van encima
     con transparencia (PNG RGBA); si no, los fotogramas son la imagen completa, como siempre."""
     work = out.parent
@@ -405,7 +405,7 @@ def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wav
     else:
         fc += ["[sc]anullsink", f"[voice]loudnorm=I={lufs}:TP=-1.5:LRA=11[a]"]
     cmd += ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]", "-t", f"{duration:.3f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", "30",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-r", "30",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
     return out

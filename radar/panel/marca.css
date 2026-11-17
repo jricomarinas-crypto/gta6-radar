@@ -112,3 +112,4 @@ svg text{fill:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums}
 /* nada se sale de la pantalla en el móvil: los selectores con nombres largos se recortan */
 select,input,textarea{max-width:100%;min-width:0}
 .inv-form > *,.filters > *{min-width:0;max-width:100%}
+.aviso-calidad{color:#FCD34D;font-size:12.5px;margin-top:4px}

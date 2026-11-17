@@ -154,10 +154,37 @@ def validar(g: dict) -> tuple[dict, list[str]]:
         if "item" in e and not (isinstance(e["item"], int) and 0 <= e["item"] < n_items):
             e.pop("item")
 
+    avisos += avisos_virales(escenas, g.get("cierre", ""))
     if errores:
         raise GuionNoValido(errores)
     g.setdefault("titulo", (g.get("titulos") or {}).get("shorts") or ganchos[0])
     return g, avisos
+
+
+# skill video-viral §1–3 y §7: avisos (no bloquean)
+FRASES_PROHIBIDAS = ("sumérgete", "en el vasto mundo de", "sin más preámbulos", "prepárate", "no te lo pierdas",
+                     "¿listos?", "vamos allá", "descubre")
+SALUDOS = ("hola", "hoy os traigo", "hoy te traigo", "en este vídeo", "en este video", "bienvenidos", "qué tal")
+
+
+def avisos_virales(escenas: list[dict], cierre: str = "") -> list[str]:
+    if not escenas:
+        return []
+    out = []
+    primera = escenas[0]["texto"].lower()
+    if any(primera.startswith(s) or s in primera[:30] for s in SALUDOS):
+        out.append("la primera frase no es el gancho (empieza saludando o presentando)")
+    # pregunta abierta antes del segundo 3 ≈ en las dos primeras escenas
+    if not any("?" in e["texto"] or "al final" in e["texto"].lower() or "te va a" in e["texto"].lower() for e in escenas[:2]):
+        out.append("falta una pregunta abierta antes del segundo 3 (algo que se responda al final)")
+    final = (cierre or escenas[-1]["texto"]).strip()
+    if not final.endswith("?"):
+        out.append("el final no es una pregunta para comentarios (ni enlaza en bucle con el principio)")
+    todo = " ".join(e["texto"].lower() for e in escenas) + " " + (cierre or "").lower()
+    malas = [f for f in FRASES_PROHIBIDAS if f in todo] + (["increíble (sin dato)"] if re.search(r"incre[ií]ble(?![^.]*\d)", todo) else [])
+    if malas:
+        out.append("frases que delatan a la IA: " + ", ".join(malas))
+    return out
 
 
 def hash_guion(g: dict) -> str:

@@ -177,7 +177,8 @@ def _revisar(dia: Path, nombre: str, g: dict, p: dict, v: dict, pl: str) -> None
         rev.write_text(f"# Revisar antes de publicar · {dia.name}\n\nVe cada vídeo una vez entero y marca la lista.\n",
                        encoding="utf-8")
     q = (v.get("calidad") or {}).get(pl, {})
-    estado = "✅ calidad OK" if q.get("ok") else "🔴 REVISAR: " + "; ".join(q.get("fallos", []))
+    estado = ("✅ calidad OK" if q.get("ok") else "🔴 REVISAR: " + "; ".join(q.get("fallos", []))) + \
+        ("".join(f"\n  - ⚠ {a}" for a in q.get("avisos", [])) if q.get("avisos") else "")
     afirm = [f"  - [{a['etiqueta']}] {a['texto']} ({a['fuente']}, {a['fecha']})"
              for e in g["escenas"] for a in (e.get("afirmaciones") or [])]
     with rev.open("a", encoding="utf-8") as f:

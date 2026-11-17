@@ -450,7 +450,8 @@ function piezaCard(p) {
         el('div', {class: 'am', text: `Voz: ${(v.opciones || {}).voz === 'propia' ? 'la tuya' : 'Leo y Sofi (sintética)'} · Fondo: ${
           (v.opciones || {}).fondo_usado === 'video' ? 'vídeo real' : 'gráfico'}${(v.opciones || {}).fondo_motivo && (v.opciones || {}).fondo_usado !== 'video' ? ' (' + v.opciones.fondo_motivo + ')' : ''}`}),
         ...Object.entries(q).map(([pl, r]) => el('div', {class: 'am'}, `${FAB.plataformas[pl] || pl}: `,
-          el('span', {class: r.ok ? 'ok' : 'bad', text: r.ok ? '✓ control de calidad' : '✗ ' + r.fallos.join(' · ')}))),
+          el('span', {class: r.ok ? 'ok' : 'bad', text: r.ok ? '✓ control de calidad' : '✗ ' + r.fallos.join(' · ')}),
+          (r.avisos || []).length ? el('div', {class: 'aviso-calidad', text: '⚠ Para que funcione mejor: ' + r.avisos.join(' · ')}) : '')),
         ...p.cambios.filter(x => x.version_n).map(x => el('div', {class: 'am', text: `Cambios pedidos (v${x.version_n}): ${x.nota}`})))));
   }
   if (p.etapa === 'Revisión') acciones.append(

@@ -34,6 +34,9 @@ def _ideas() -> tuple[list[dict], bool]:
     con_r, con_e = ideas.radar_db(), db.connect()
     try:
         lista = ideas.listar(con_r, db.descartadas(con_e))
+        for i in lista:  # si la idea ya tiene una pieza en marcha, el panel lo dice en vez de «no hacer nada»
+            activo = db.trabajo_activo_de_idea(con_e, i["id"])
+            i["en_estudio"] = activo["id"] if activo else None
         esperando = [{"encargo": e["id"], "idea": e["idea"], "variante": e["variante"],
                       "guion_en": e["guion"]["ruta"], "errores": e["guion"]["errores"]}
                      for e in (flujo.estado(con_e, t["id"]) for t in db.trabajos(con_e))
@@ -201,8 +204,9 @@ class Handler(BaseHTTPRequestHandler):
                         raise flujo.Bloqueado("Esa idea ya no está en la lista. Recarga la página.")
                 variante = body.get("variante") or idea.get("variante", "ultima_hora")
                 plats = body.get("plataformas") if isinstance(body.get("plataformas"), list) else idea.get("plataformas", [])
+                ya_existia = bool(db.trabajo_activo_de_idea(con, idea["id"]))
                 t = flujo.enviar_al_estudio(con, idea, variante, plats)
-                return self._json(flujo.estado(con, t["id"]))
+                return self._json({**flujo.estado(con, t["id"]), "ya_existia": ya_existia})
             if path == "/api/descartar-idea":
                 iid, motivo = str(body.get("idea_id", ""))[:80], str(body.get("motivo", "")).strip()
                 if not iid or not motivo:

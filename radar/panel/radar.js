@@ -374,13 +374,21 @@ async function fabIdeas() {
       c.checked = i.plataformas.includes(k); return [c, el('label', {class: 'chk'}, c, v)]; });
     const link = (i.fuentes || [])[0];
     return el('div', {class: 'fab-idea'},
-      el('div', {class: 'badges'}, el('span', {class: 'b ' + (i.demo ? 's-warn' : 's-info'), text: i.origen})),
+      el('div', {class: 'badges'}, el('span', {class: 'b ' + (i.demo ? 's-warn' : 's-info'), text: i.origen}),
+        i.en_estudio ? el('span', {class: 'b s-good', text: `Ya en el Estudio · pieza ${i.en_estudio}`}) : null),
       el('div', {class: 'vt', text: i.titulo}), el('div', {class: 'am', text: i.por_que}),
       link && safeUrl(link.url) ? el('a', {class: 'am', href: safeUrl(link.url), target: '_blank', rel: 'noopener', text: 'Ver la señal ↗'}) : null,
       el('div', {class: 'row'}, sel, ...checks.map(([, l]) => l)),
       el('div', {class: 'row'},
-        boton('Enviar al Estudio', async () => { await api('/api/enviar', {idea_id: i.id, variante: sel.value,
-          plataformas: checks.filter(([c]) => c.checked).map(([c]) => c.value)}); }, true),
+        i.en_estudio
+          ? boton('Ver en producción', async () => { location.hash = '#/crear/produccion'; }, true)
+          : boton('Enviar al Estudio', async () => {
+              const r = await api('/api/enviar', {idea_id: i.id, variante: sel.value,
+                plataformas: checks.filter(([c]) => c.checked).map(([c]) => c.value)});
+              // antes no pasaba nada visible: ahora se va a la pieza y se dice si ya existía
+              location.hash = '#/crear/produccion';
+              if (r.ya_existia) alert(`Esta idea ya estaba en el Estudio (pieza ${r.id}). Te llevo a ella.`);
+              await fabIdeas(); }, true),
         boton('Descartar…', async () => { const m = prompt('¿Por qué la descartas? (sirve para aprender)');
           if (m) { await api('/api/descartar-idea', {idea_id: i.id, motivo: m}); await fabIdeas(); } })));
   }) : [el('div', {class: 'empty', text: 'No hay ideas ahora mismo. Descarga los datos del Radar o añade una a mano.'})]));

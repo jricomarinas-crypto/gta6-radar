@@ -180,7 +180,19 @@
   con contenido real). Limitaciones: detector de música y de cinemáticas (S2) → revisión humana en `_revisar.md`;
   radar de clips de Twitch (S1) pendiente; sin streamers P1 todavía.
 
+### Bloqueo de material de prueba y fuentes de GTA 6 — HECHO (18-nov)
+- Origen de las barras de colores: la muestra técnica de S0 (`testsrc2` de ffmpeg en `tests/test_streams.py` y en mi
+  script de muestra, con el canal ficticio «@streamer_de_prueba»). No llegó a la carpeta de publicación.
+- `fabrica/streams.py`: en producción se BLOQUEA (con mensaje claro) cualquier clip de canal/permiso «de prueba» o un
+  archivo local fuera de `assets/gameplay/` o `estudio/streams/entrada/`. `--prueba-tecnica` renderiza con marca de
+  agua «PRUEBA TÉCNICA · NO PUBLICAR» en `output/pruebas_tecnicas/` y el manifiesto lo marca como no publicable.
+- Política de Rockstar leída en su web (actualizada 10-ene-2025): tolera el uso de su material SIN ánimo de lucro y sin
+  spoilers; puede retirar cuando quiera. Decisión de Javier: fondo de GTA 6 = solo su gameplay (desde el 19-nov);
+  sin tráilers. AGENTS.md actualizado (monetizar ese material es decisión y riesgo de Javier).
+- Probado: `tests/test_streams.py` (8, incluidas las de producción).
+
 ### Pendiente
+- Videopódcast animado de Leo y Sofía (plan aprobado): paso 1, diseños de los personajes para que Javier elija.
 - Lo que pide Javier en megaprompt 2.0 (choques en su cabecera) y conectar YouTube Analytics (con su OK).
 
 ### Documentos

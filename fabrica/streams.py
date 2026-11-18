@@ -115,6 +115,25 @@ def comprobar_proporcion(nivel: str, ajeno_s: float, total_s: float) -> None:
         raise Bloqueado(f"tramo de {ajeno_s:.0f} s (máximo {c['clip_max_segundos']} s por pieza)")
 
 
+PATRON_PRUEBA = re.compile(r"prueba|test|demo|sample|placeholder|mock|fixture|sintetic", re.I)
+
+
+def es_material_de_prueba(meta: dict, s: dict | None) -> str | None:
+    """Motivo si el clip parece material de prueba. No se fía solo del nombre: mira canal, permiso y origen."""
+    if PATRON_PRUEBA.search(meta.get("canal", "")):
+        return f"el canal «@{meta['canal']}» es de prueba"
+    if s and PATRON_PRUEBA.search((s.get("prueba_permiso") or "") + " " + (s.get("notas") or "")):
+        return "el permiso registrado es de prueba"
+    if meta.get("local"):
+        ruta = Path(meta["url"]).resolve()
+        dentro = any(str(ruta).startswith(str(d.resolve())) for d in (ROOT / "assets" / "gameplay", BASE / "entrada"))
+        if not dentro:
+            return (f"archivo local fuera de las carpetas de material real ({ROOT / 'assets' / 'gameplay'} o {BASE / 'entrada'})")
+        if PATRON_PRUEBA.search(ruta.name):
+            return f"el archivo «{ruta.name}» parece de prueba"
+    return None
+
+
 def spoiler(texto: str) -> str | None:
     t = _norm(texto)
     for p in conf()["palabras_spoiler"]:
@@ -477,7 +496,7 @@ def _seg_clip(video: Path, desde: float, hasta: float, capa: Path, salida: Path)
     return salida
 
 
-def montar(meta: dict, video: Path, g: dict, palabras: list, work: Path, nivel: str) -> dict:
+def montar(meta: dict, video: Path, g: dict, palabras: list, work: Path, nivel: str, prueba: bool = False) -> dict:
     """Devuelve {video, srt_eventos, duracion, ajeno_s, segmentos}. Lanza Bloqueado si algo no cumple."""
     from fabrica import voces
     work.mkdir(parents=True, exist_ok=True)
@@ -536,7 +555,10 @@ def montar(meta: dict, video: Path, g: dict, palabras: list, work: Path, nivel: 
     lufs = float(cfg().get("fabrica", {}).get("volumen_lufs", -14))
     out = work / "video.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-vf", f"ass='{subs.as_posix()}':fontsdir='{FONTS.as_posix()}',format=yuv420p",
+                    "-vf", f"ass='{subs.as_posix()}':fontsdir='{FONTS.as_posix()}'"
+                    + (",drawtext=fontfile='" + (FONTS / "Inter-Bold.otf").as_posix() + "':text='PRUEBA TÉCNICA · NO PUBLICAR':"
+                       "fontsize=54:fontcolor=white@0.85:box=1:boxcolor=red@0.75:boxborderw=18:x=(w-tw)/2:y=h*0.62" if prueba else "")
+                    + ",format=yuv420p",
                     "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-r", "30", "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)], check=True)
     return {"video": out, "eventos": eventos, "duracion": round(total, 2), "ajeno_s": round(h - d, 2),
@@ -552,10 +574,15 @@ def _srt(eventos, ruta: Path) -> Path:
     return ruta
 
 
-def exportar(meta: dict, g: dict, r: dict, s: dict, fecha: str | None = None) -> list[Path]:
+def exportar(meta: dict, g: dict, r: dict, s: dict, fecha: str | None = None, prueba: bool = False) -> list[Path]:
+    """prueba=True: render técnico → output/pruebas_tecnicas/ (nunca en la carpeta de publicación), con marca de agua."""
     import hashlib
     from fabrica.exportar import CARPETAS
-    dia = rutas.carpeta_base() / (fecha or datetime.now().strftime("%Y-%m-%d"))
+    if prueba:
+        r_ = rutas._raiz_pruebas()
+        dia = ((r_ / "pruebas_tecnicas") if r_ else ROOT / "output" / "pruebas_tecnicas") / (fecha or datetime.now().strftime("%Y-%m-%d"))
+    else:
+        dia = rutas.carpeta_base() / (fecha or datetime.now().strftime("%Y-%m-%d"))
     nombre_plat = {"twitch": "Twitch", "youtube": "YouTube", "kick": "Kick"}.get(meta.get("plataforma"), "directo")
     credito = f"🎥 Clip del directo de @{meta['canal']} en {nombre_plat}: {meta.get('canal_url', '')} (con su permiso)"
     sha = hashlib.sha256(r["video"].read_bytes()).hexdigest()
@@ -591,10 +618,11 @@ def exportar(meta: dict, g: dict, r: dict, s: dict, fecha: str | None = None) ->
             "motivo_seleccion": g.get("motivo_seleccion"), "afirmaciones": g.get("afirmaciones", []),
             "transformaciones": ["L2 (16:9 centrado + fondo desenfocado)", "gancho propio con voz", "congelado con zoom y flecha",
                                  "cierre propio", "subtítulos (streamer amarillo, Leo/Sofía cian)", "crédito fijo", "−14 LUFS"],
-            "controles_automaticos": r.get("controles"), "estado": "lista para revisión",
+            "controles_automaticos": r.get("controles"),
+            "estado": "PRUEBA TÉCNICA (no publicable)" if prueba else "lista para revisión",
             "requiere_revision_humana": ["permiso y crédito", "música de las radios", "no es cinemática", "gancho cumple lo que promete",
                                          "subtítulos (palabras dudosas)"],
-            "es_prueba": bool(meta.get("local")) and "prueba" in (s.get("prueba_permiso") or ""),
+            "es_prueba": prueba,
             "aprobado_por_javier": False,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         hechos.append(mp4)
@@ -609,8 +637,10 @@ def exportar(meta: dict, g: dict, r: dict, s: dict, fecha: str | None = None) ->
 
 
 # ------------------------------------------------------------------ orden principal
-def procesar(lista: Path, fecha: str | None = None, simular: bool = False) -> list[dict]:
-    """simular: solo metadatos y permisos (sin descargar, transcribir ni montar)."""
+def procesar(lista: Path, fecha: str | None = None, simular: bool = False, prueba: bool = False) -> list[dict]:
+    """simular: solo metadatos y permisos (sin descargar, transcribir ni montar).
+    prueba: render técnico con marca de agua en output/pruebas_tecnicas/. Sin prueba (producción), el material de
+    prueba se BLOQUEA: nunca llega a la carpeta de publicación."""
     con = db.connect()
     informe = []
     for fuente, canal in leer_lista(lista):
@@ -619,6 +649,10 @@ def procesar(lista: Path, fecha: str | None = None, simular: bool = False) -> li
             meta = metadatos(fuente, canal)
             fila["canal"] = meta["canal"]
             s = comprobar_permiso(con, meta["canal"])          # sin permiso no se descarga nada
+            motivo = es_material_de_prueba(meta, s)
+            if motivo and not prueba:
+                raise Bloqueado(f"material de prueba en producción: {motivo}. Falta material auténtico y autorizado "
+                                f"de GTA 6: tu gameplay en {ROOT / 'assets' / 'gameplay'} o clips de streamers con permiso.")
             sp = spoiler(meta.get("titulo", ""))
             if sp:
                 raise Bloqueado(f"posible spoiler en el título («{sp}»)")
@@ -637,8 +671,8 @@ def procesar(lista: Path, fecha: str | None = None, simular: bool = False) -> li
                 informe.append(fila)
                 continue
             g = json.loads(ruta_g.read_text(encoding="utf-8"))
-            r = montar(meta, video, g, palabras, carpeta("render") / meta["id"], s["permiso"])
-            hechos = exportar(meta, g, r, s, fecha)
+            r = montar(meta, video, g, palabras, carpeta("render") / meta["id"], s["permiso"], prueba=prueba)
+            hechos = exportar(meta, g, r, s, fecha, prueba=prueba)
             con.execute("INSERT OR REPLACE INTO pieza_fuentes VALUES(?,?,?,?)",
                         (f"stream-{meta['id']}", meta["id"], r["tramo"][0], r["tramo"][1]))
             con.commit()
@@ -656,6 +690,8 @@ def main():
     ap.add_argument("--prueba", default="", help="enlace o ruta de la captura del OK (obligatorio para P1)")
     ap.add_argument("--streamers", action="store_true", help="lista los streamers y su nivel")
     ap.add_argument("--simular", action="store_true", help="comprueba permisos sin descargar ni montar nada")
+    ap.add_argument("--prueba-tecnica", action="store_true",
+                    help="render técnico con marca de agua en output/pruebas_tecnicas/ (nunca en la carpeta de publicación)")
     a = ap.parse_args()
     if a.permiso:
         s = poner_permiso(db.connect(), a.permiso[0], a.permiso[1].upper(), a.prueba)
@@ -664,7 +700,7 @@ def main():
         for r in db.connect().execute("SELECT * FROM streamers ORDER BY permiso, id"):
             print(f"{r['permiso']}  @{r['id']:<24} {r['url'] or ''}  prueba: {r['prueba_permiso'] or '—'}")
     elif a.urls:
-        for f in procesar(a.urls, simular=a.simular):
+        for f in procesar(a.urls, simular=a.simular, prueba=a.prueba_tecnica):
             print(json.dumps(f, ensure_ascii=False))
     else:
         ap.print_help()

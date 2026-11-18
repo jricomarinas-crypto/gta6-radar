@@ -100,9 +100,12 @@ class Streams(unittest.TestCase):
 
     def test_6_simular_no_descarga(self):
         streams.poner_permiso(self.con, "sim_ok", "P1", "https://x.com/sim_ok/status/1")
+        base = RAIZ / "base_sim"
+        (base / "entrada").mkdir(parents=True, exist_ok=True)
+        v = clip(base / "entrada" / "persecucion-coche.mp4", 3)
         lista = RAIZ / "lista3.txt"
-        lista.write_text(f"{self.video} | sim_ok\n", encoding="utf-8")
-        with mock.patch.object(streams, "descargar") as baja:
+        lista.write_text(f"{v} | sim_ok\n", encoding="utf-8")
+        with mock.patch.object(streams, "BASE", base), mock.patch.object(streams, "descargar") as baja:
             r = streams.procesar(lista, simular=True)
         baja.assert_not_called()
         self.assertIn("simulación", r[0]["estado"])
@@ -112,13 +115,13 @@ class Streams(unittest.TestCase):
         lista = RAIZ / "lista2.txt"
         lista.write_text(f"{self.video} | streamer_ok\n", encoding="utf-8")
         with mock.patch.object(streams, "transcribir", return_value=[("¡Qué", 4.0, 4.3), ("locura!", 4.3, 4.9), ("Mira", 12.0, 12.4)]):
-            r1 = streams.procesar(lista, fecha="2099-01-01")
+            r1 = streams.procesar(lista, fecha="2099-01-01", prueba=True)
             self.assertIn("falta el guion", r1[0]["estado"])  # 1.ª vez: deja la plantilla
             ruta = streams.carpeta("guiones") / "local-momento.json"
             ruta.write_text(json.dumps({**json.loads(ruta.read_text()), **GUION}, ensure_ascii=False), encoding="utf-8")
             with mock.patch("fabrica.voces.sintetizar", side_effect=voces_simuladas):
-                r2 = streams.procesar(lista, fecha="2099-01-01")
-                r3 = streams.procesar(lista, fecha="2099-01-01")  # repetir no duplica
+                r2 = streams.procesar(lista, fecha="2099-01-01", prueba=True)
+                r3 = streams.procesar(lista, fecha="2099-01-01", prueba=True)  # repetir no duplica
         self.assertEqual(r2[0]["estado"], "exportado", r2)
         mp4 = [p for p in r2[0]["archivos"] if "TikTok" in p][0]
         info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -131,10 +134,40 @@ class Streams(unittest.TestCase):
         self.assertEqual((man["clip"]["segundos_usados"], man["clip"]["permiso"]), (18.0, "P1"))
         self.assertEqual([s[0] for s in man["segmentos"]], ["gancho", "clip", "giro", "clip", "cierre"])
         self.assertEqual(r2[0]["archivos"], r3[0]["archivos"])
-        self.assertEqual(man["estado"], "lista para revisión")         # nunca se aprueba sola
+        self.assertIn("pruebas_tecnicas", mp4)                          # nunca en la carpeta de publicación
+        self.assertEqual(man["estado"], "PRUEBA TÉCNICA (no publicable)")
         self.assertFalse(man["aprobado_por_javier"])
         self.assertTrue(man["controles_automaticos"]["reproducible"])
         self.assertEqual(man["controles_automaticos"]["fotogramas_negros"], 0)
+
+
+class Produccion(unittest.TestCase):
+    """En producción el material de prueba se bloquea; un clip auténtico en la carpeta de entrada sí sale."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.con = db.connect()
+        cls.base = RAIZ / "streams_base"
+        (cls.base / "entrada").mkdir(parents=True, exist_ok=True)
+
+    def test_bloquea_material_de_prueba(self):
+        streams.poner_permiso(self.con, "streamer_de_prueba", "P1", "permiso de prueba")
+        v = clip(RAIZ / "barras.mp4", 6)
+        lista = RAIZ / "prod1.txt"
+        lista.write_text(f"{v} | streamer_de_prueba\n", encoding="utf-8")
+        with mock.patch.object(streams, "BASE", self.base), mock.patch.object(streams, "descargar") as baja:
+            r = streams.procesar(lista)
+        baja.assert_not_called()
+        self.assertIn("material de prueba en producción", r[0]["estado"])
+        self.assertIn("Falta material auténtico", r[0]["estado"])
+
+    def test_archivo_fuera_de_las_carpetas_reales(self):
+        streams.poner_permiso(self.con, "canal_real", "P1", "https://x.com/canal_real/status/9")
+        meta = streams.metadatos(str(clip(RAIZ / "suelto.mp4", 3)), "canal_real")
+        with mock.patch.object(streams, "BASE", self.base):
+            self.assertIn("fuera de las carpetas", streams.es_material_de_prueba(meta, streams.streamer(self.con, "canal_real")))
+            dentro = streams.metadatos(str(clip(self.base / "entrada" / "persecucion.mp4", 3)), "canal_real")
+            self.assertIsNone(streams.es_material_de_prueba(dentro, streams.streamer(self.con, "canal_real")))
 
 
 if __name__ == "__main__":

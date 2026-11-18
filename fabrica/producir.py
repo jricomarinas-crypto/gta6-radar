@@ -13,7 +13,7 @@ import shutil
 from estudio import db, rutas
 from podcast import script, tts
 
-from . import broll, calidad, formatos, voces, voz_propia
+from . import biblioteca, broll, calidad, formatos, voces, voz_propia
 from .guion import plano
 
 
@@ -43,7 +43,8 @@ def render_version(con, vid: str) -> dict:
     clips = []
     if op.get("fondo") == "video":
         db.actualizar_version(con, vid, etapa="Vídeo de fondo")
-        clips, motivo = broll.elegir(len(lines), vid, [e.get("broll") for e in g["escenas"]])
+        clips, motivo = broll.elegir(len(lines), vid, [e.get("broll") for e in g["escenas"]],
+                                     textos=biblioteca.textos_escenas(g))
         op = {**op, "fondo_usado": "video" if clips else "grafico", "fondo_motivo": motivo,
               "creditos": [broll.credito(c) for c in dict.fromkeys(clips)]}
         db.actualizar_version(con, vid, opciones=op)

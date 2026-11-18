@@ -388,7 +388,8 @@ def montar(guion: dict, lines: list[dict], audio: Path, total: float, workdir: P
     impacto = estilo() == "impacto"
     if impacto:
         from . import animar
-        items, cajas = animar.capa(guion, planos, workdir / "capa", velo=bool(clips))
+        g2 = {**guion, "_fondos": [clips[i % len(clips)] for i in range(len(lines))]} if clips else guion
+        items, cajas = animar.capa(g2, planos, workdir / "capa", velo=bool(clips))
     for k, pl in enumerate([] if impacto else planos, 1):
         key = (pl["speaker"], pl["item"], pl["revelado"], pl["titular"], pl["fase"], pl["hasta"], k)
         p = workdir / f"f{len(cache):03d}.png"

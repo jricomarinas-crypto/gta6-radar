@@ -119,6 +119,9 @@ def _elegir_gameplay(clips: list[Path], n: int, pedidas: list, rng) -> list[Path
 
 
 def credito(clip: Path) -> dict:
+    from . import biblioteca
+    if biblioteca.OFICIAL in clip.parents:
+        return biblioteca.credito(clip)
     if clip.parent == GAMEPLAY:
         return {"fuente": "gameplay propio", "archivo": clip.name}
     if clip.parent == CACHE:
@@ -126,11 +129,22 @@ def credito(clip: Path) -> dict:
     return {"fuente": "propio", "archivo": clip.name}
 
 
-def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None) -> tuple[list[Path], str]:
-    """n clips para n tramos. Devuelve (clips, motivo). Lista vacía = usar el fondo gráfico."""
+def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None,
+           textos: list[str] | None = None) -> tuple[list[Path], str]:
+    """n clips para n tramos. Devuelve (clips, motivo). Lista vacía = usar el fondo gráfico.
+    textos: lo que se dice en cada tramo; con él se elige de la biblioteca de GTA 6 (tu gameplay + material oficial
+    si fabrica.material_oficial es true) la imagen o el clip que corresponde a cada frase."""
+    from . import biblioteca
     busquedas = _conf().get("busquedas") or ["Miami beach"]
     rng = random.Random(semilla)  # variación por pieza, pero reproducible
     pedidas = list(por_escena or [None] * n)
+    if textos and biblioteca.disponibles():
+        elegidos = biblioteca.elegir([f"{t} {pedidas[i] or ''}" if i < len(pedidas) else t for i, t in enumerate(textos)],
+                                     semilla)
+        oficial = any(biblioteca.OFICIAL in p.parents for p in elegidos)
+        propio = any(biblioteca.GAMEPLAY in p.parents for p in elegidos)
+        partes = (["gameplay propio"] if propio else []) + (["material oficial de Rockstar"] if oficial else [])
+        return elegidos, "GTA 6: " + " y ".join(partes)
     propio = gameplay_propio()
     if propio:  # el gameplay de Javier manda: el vídeo entero con imágenes del juego
         return _elegir_gameplay(propio, n, pedidas, rng), "gameplay propio de GTA 6"
@@ -167,11 +181,17 @@ def preparar_fondo(clips: list[Path], duraciones: list[float], salida: Path, tra
     cmd = ["ffmpeg", "-y", "-v", "error"]
     fc = []
     n = len(clips)
+    from . import biblioteca
     for i, (c, d) in enumerate(zip(clips, duraciones)):
         d = max(0.4, d) + (transicion if i < n - 1 else 0)  # cada clip dura un poco más para el fundido
-        cmd += ["-stream_loop", "-1", "-t", f"{d:.3f}", "-i", str(c)]
+        imagen = c.suffix.lower() in biblioteca.EXT_IMG
+        if imagen:  # captura fija: recorte vertical guardado y zoom lento (efecto Ken Burns)
+            cmd += ["-loop", "1", "-framerate", "30", "-t", f"{d:.3f}", "-i", str(biblioteca.vertical(c))]
+        else:
+            cmd += ["-stream_loop", "-1", "-t", f"{d:.3f}", "-i", str(c)]
+        vel = "0.0016" if imagen else "0.0006"
         fc.append(f"[{i}:v]scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,"
-                  f"zoompan=z='min(1.0+0.0006*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,"
+                  f"zoompan=z='min(1.0+{vel}*on,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,"
                   f"trim=duration={d:.3f},setpts=PTS-STARTPTS,eq=brightness=-0.06:saturation=1.10:contrast=1.04,"
                   f"vignette=PI/5,setsar=1,format=yuv420p[c{i}]")
     if n == 1:

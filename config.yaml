@@ -229,6 +229,7 @@ fabrica:
     shorts: [25, 60]
   volumen_lufs: -14
   estilo: "impacto"                 # impacto (letra Anton, animaciones: fabrica/animar.py) | clasico (fotogramas fijos)
+  material_oficial: true            # usar las imágenes y clips oficiales de Rockstar (assets/oficial/) con crédito; decisión de Javier 18-nov-2026
   fondo_por_defecto: "video"        # video (Miami/Florida real de Pexels o assets/broll/) | grafico
   voz_por_defecto: "propia"         # propia (la grabas en el Estudio) | sintetica (Leo y Sofi, Edge TTS)
   broll:

@@ -135,7 +135,12 @@ def _cierre(esc: Escena, guion: dict, texto: str, dur_linea: float) -> None:
     siguiendo = E.boton("Siguiendo", (44, 44, 52, 255), "check")
     ys = y
     y = esc.centrar(seguir, ys, "golpe", 0.35) + 28
-    esc.centrar(E.boton("ENVIAR", E.ROJO, "flecha"), y, "subir", 0.6)
+    y = esc.centrar(E.boton("ENVIAR", E.ROJO, "flecha"), y, "subir", 0.6) + 26
+    from . import biblioteca
+    if any(biblioteca.OFICIAL in Path(p).parents for p in guion.get("_fondos") or []):
+        nota = E.bloque("Cuenta de fans · " + biblioteca.CREDITO_OFICIAL, 880, 1, 30, 24, [E.BLANCO], trazo=2,
+                        ruta=str(F_BOLD), mayus=False)
+        esc.centrar(nota, y, "aparecer", 0.7)
     ts = min(1.5, max(0.8, dur_linea * 0.5))   # «+ Seguir» pasa a «✓ Siguiendo»
     xs = CX - siguiendo.width / 2
 
@@ -153,22 +158,49 @@ def _titular(esc, texto):
 
 
 # ------------------------------------------------------------------ comparación: Rondas VS
-def _tarjeta_valor(valor, etiqueta, borde, color, w=410, h=470):
+def _foto(t: Image.Image, ruta, margen: int = 6) -> None:
+    """Llena la tarjeta con la imagen (o un fotograma del clip) y oscurece la parte de abajo para el texto."""
+    from . import biblioteca
+    w, h = t.width - 2 * margen, t.height - 2 * margen
+    foto = biblioteca.miniatura(Path(ruta), w, h).convert("RGBA")
+    sombra = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sombra)
+    for y in range(h):
+        a = 0 if y < h * 0.35 else int(215 * (y - h * 0.35) / (h * 0.65))
+        sd.line([(0, y), (w, y)], fill=(5, 5, 10, a))
+    foto.alpha_composite(sombra)
+    mascara = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mascara).rounded_rectangle((0, 0, w - 1, h - 1), 16, fill=255)
+    t.paste(foto, (margen, margen), mascara)
+    borde = t.getpixel((t.width // 2, 2))
+    ImageDraw.Draw(t).rounded_rectangle((0, 0, t.width - 1, t.height - 1), 22, outline=borde, width=6)
+
+
+def _tarjeta_valor(valor, etiqueta, borde, color, w=410, h=470, imagen=None):
     t = E.tarjeta(w, h, borde=borde)
+    if imagen:
+        _foto(t, imagen)
     E.encima(t, E.pastilla([(etiqueta, borde if borde != E.GRIS else E.BLANCO, E.NEGRO)], 36), w / 2, 52)
-    v = E.bloque(str(valor), w - 60, 3, 120, 50, [color], trazo=4)
-    E.encima(t, v, w / 2, h / 2 + 30)
+    v = E.bloque(str(valor), w - 60, 3, 120 if not imagen else 96, 50, [color], trazo=5)
+    E.encima(t, v, w / 2, (h - v.height / 2 - 34) if imagen else (h / 2 + 30))
     return t
 
 
-def _ronda(esc, guion, i, titular):
+def _imagen_linea(guion: dict, ctx: dict):
+    f = guion.get("_fondos") or []
+    ln = ctx.get("linea", 0)
+    return f[ln] if ln < len(f) else None
+
+
+def _ronda(esc, guion, i, titular, ctx=None):
     filas = guion.get("filas") or []
     fi, n = filas[i], len(filas)
     ca, cb = guion.get("columna_a") or "GTA 5", guion.get("columna_b") or "GTA 6"
     _pill(esc, f"RONDA {i + 1}", str(fi.get("aspecto", "")))
     _contador(esc, i, n)
+    foto = _imagen_linea(guion, ctx or {})  # la imagen de GTA 6 de lo que se dice va en la tarjeta de GTA 6
     esc.poner(_tarjeta_valor(fi.get("a", ""), ca, E.GRIS, E.BLANCO), X0, 420, "subir", 0.0)
-    esc.poner(_tarjeta_valor(fi.get("b", ""), cb, E.AMARILLO, E.AMARILLO), X1 - 410, 420, "subir", 0.12)
+    esc.poner(_tarjeta_valor(fi.get("b", ""), cb, E.AMARILLO, E.AMARILLO, imagen=foto), X1 - 410, 420, "subir", 0.12)
     vs = E.circulo_vs(130)
     esc.centrar(vs, 655 - vs.height // 2, "golpe", 0.26, caja=False)
     if titular:
@@ -246,14 +278,18 @@ def _resumen_paises(esc, guion, titular, ctx):
 
 
 # ------------------------------------------------------------------ guía: pasos con tarjetas
-def _paso(esc, guion, i, titular):
+def _paso(esc, guion, i, titular, ctx=None):
     pasos = guion.get("pasos") or []
     n = len(pasos)
     _pill(esc, f"PASO {i + 1}", f"{i + 1}/{n}")
     t = E.tarjeta(880, 560)
+    foto = _imagen_linea(guion, ctx or {})
+    if foto:
+        _foto(t, foto)
     ImageDraw.Draw(t).text((36, 10), str(i + 1), font=E.letra(190), fill=E.AMARILLO, stroke_width=6,
                            stroke_fill=(0, 0, 0, 255))
-    E.encima(t, E.bloque(str(pasos[i]), 760, 4, 100, 52, [E.BLANCO], trazo=4), 440, 340)
+    b = E.bloque(str(pasos[i]), 760, 3 if foto else 4, 88 if foto else 100, 50, [E.BLANCO], trazo=5)
+    E.encima(t, b, 440, (560 - b.height / 2 - 34) if foto else 340)
     y = esc.centrar(t, 380, "golpe") + 30
     if titular:
         esc.centrar(E.banda(titular), y, "subir", 0.35)
@@ -337,7 +373,10 @@ def construir(guion: dict, pl: dict, linea: int, paso: int, pasos: int, ctx: dic
             from .formatos import _velo
             fondo = _velo()
     else:
-        fondo = E.panel() if velo else None
+        # con tarjeta de imagen (rondas, pasos) el fondo se oscurece más; en el resto se ve el juego detrás
+        con_tarjeta = pl.get("item") is not None and guion["formato"] in ("comparacion", "guia")
+        fondo = E.panel(165 if con_tarjeta else 95) if velo else None
+    ctx["linea"] = linea
     esc = Escena(fondo)
     _cabecera(esc, guion, paso, pasos)
     f, item, titular = guion["formato"], pl.get("item"), pl.get("titular")
@@ -347,7 +386,7 @@ def construir(guion: dict, pl: dict, linea: int, paso: int, pasos: int, ctx: dic
         _cierre(esc, guion, titular or guion["lineas"][linea]["texto"], dur_linea)
     elif f == "comparacion":
         if item is not None and item < len(guion.get("filas") or []):
-            _ronda(esc, guion, item, titular)
+            _ronda(esc, guion, item, titular, ctx)
         elif titular and tipo == "cuerpo":
             _titular(esc, titular)
         else:
@@ -361,7 +400,7 @@ def construir(guion: dict, pl: dict, linea: int, paso: int, pasos: int, ctx: dic
             _resumen_paises(esc, guion, titular, ctx)
     elif f == "guia":
         if item is not None and item < len(guion.get("pasos") or []):
-            _paso(esc, guion, item, titular)
+            _paso(esc, guion, item, titular, ctx)
         elif titular and tipo == "cuerpo":
             _titular(esc, titular)
         else:

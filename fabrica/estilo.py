@@ -167,7 +167,7 @@ def boton(texto: str, fondo, icono: str | None = None, ancho: int = 440, size: i
 
 
 # ------------------------------------------------------------------ fondos
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def _resplandor(alpha: int) -> Image.Image:
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     dist = np.hypot((xx - W * 0.48) / 620.0, (yy - H * 0.43) / 820.0)
@@ -185,9 +185,9 @@ def fondo_impacto() -> Image.Image:
     return _resplandor(255).convert("RGB")
 
 
-def panel() -> Image.Image:
-    """Velo casi opaco con el mismo brillo: en las escenas de datos el gameplay solo se intuye detrás."""
-    return _resplandor(228).copy()
+def panel(alpha: int = 228) -> Image.Image:
+    """Velo oscuro con el mismo brillo rojizo por encima del vídeo del juego (más alto = se ve menos el juego)."""
+    return _resplandor(alpha).copy()
 
 
 # ------------------------------------------------------------------ curvas de animación

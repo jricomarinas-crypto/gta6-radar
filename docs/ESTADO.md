@@ -5,6 +5,19 @@
 
 ## Novedades del 18-nov-2026 (noche)
 
+### GTA 6 de verdad en los vídeos — HECHO Y PROBADO (con material oficial; tu gameplay, desde el 19-nov)
+- Decisión de Javier: también **material oficial de Rockstar** (AGENTS.md actualizado; `fabrica.material_oficial: true`).
+  Descargado de rockstargames.com/VI/media («Download and share»): 138 capturas, 51 Ultimate Edition, 12 Vintage
+  Vice City y 9 clips en `assets/oficial/` (fuera de git, 328 MB). Los «Video Clip» duran 1–1,5 s y la «Cover Art»
+  son logotipos: no se usan. No se ha descargado ningún tráiler.
+- `fabrica/biblioteca.py`: etiqueta cada archivo (por carpeta, nombre y a mano mirando cada imagen: atraco, armas,
+  coches, motos, barcos, aviones, policía, ropa, fiesta, playa, ciudad, Leonida…) y elige para cada frase la imagen que
+  mejor encaja, sin repetir seguidas. Tu gameplay (`assets/gameplay/`) pasa por delante.
+- Fondo: la imagen de cada frase a pantalla completa con zoom lento; en las rondas y los pasos la imagen va dentro de
+  la tarjeta de GTA 6. Crédito en el cierre («Cuenta de fans · Imágenes oficiales de Rockstar Games») y en los textos.
+- **No hay tanques** en el material oficial: saldrán de tu gameplay. Lista de tomas: `docs/lista-tomas-gameplay.md`.
+- Muestra: `output/muestras/gta6_oficial_189438.mp4`. Pruebas: 69 en verde.
+
 ### Estilo «impacto» de los vídeos cortos — HECHO Y PROBADO (con voces de prueba y fondo gráfico)
 - A partir de 3 vídeos de referencia de Javier: letra Anton (OFL, `assets/fonts/`), amarillo + rojo sobre negro,
   pastillas «RONDA 1 | SALIDA», contador «1/5», tarjetas con borde, círculo VS, destello amarillo entre escenas y

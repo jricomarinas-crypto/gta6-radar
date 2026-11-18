@@ -129,6 +129,29 @@ class Escenas(unittest.TestCase):
             _afirmar_segura(self, cajas)
 
 
+@unittest.skipUnless(any((formatos.Path(__file__).resolve().parent.parent / "assets" / "oficial").glob("capturas/*")),
+                     "sin material oficial descargado en assets/oficial/")
+class Biblioteca(unittest.TestCase):
+    def test_elige_la_imagen_de_lo_que_se_dice(self):
+        from fabrica import biblioteca as B
+        for frase, tema in [("Así es el primer atraco", "atraco"), ("Las armas nuevas", "armas"),
+                            ("Los coches deportivos", "coches"), ("La ropa y los tatuajes", "ropa"),
+                            ("Una persecución con la policía", "policia")]:
+            ruta = B.elegir([frase], "t")[0]
+            et = next(x["etiquetas"] for x in B.indice() if x["ruta"] == ruta)
+            self.assertIn(tema, et, f"{frase} → {ruta.name}")
+
+    def test_no_repite_seguidas_y_da_credito(self):
+        from fabrica import biblioteca as B
+        rutas = B.elegir(["Los coches"] * 4, "t")
+        self.assertTrue(all(a != b for a, b in zip(rutas, rutas[1:])))
+        self.assertEqual(B.credito(rutas[0])["credito"], B.CREDITO_OFICIAL)
+
+    def test_sin_videos_cortos_ni_logos(self):
+        from fabrica import biblioteca as B
+        self.assertFalse([x for x in B.indice() if x["origen"] == "oficial" and x["tipo"] == "video"])
+
+
 class Montaje(unittest.TestCase):
     def test_video_completo(self):
         g, _ = guion.validar(json.loads(json.dumps(GUION)))

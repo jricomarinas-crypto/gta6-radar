@@ -11,6 +11,7 @@ guion se elige el archivo cuyas etiquetas mejor coinciden con lo que se dice, si
 """
 from __future__ import annotations
 
+import json
 import random
 import re
 import subprocess
@@ -25,6 +26,7 @@ from radar.config import ROOT, cfg
 OFICIAL = ROOT / "assets" / "oficial"
 GAMEPLAY = ROOT / "assets" / "gameplay"
 VERTICAL = OFICIAL / "_vertical"          # recortes 9:16 ya escalados (más rápido de montar)
+PLANOS = OFICIAL / "trailers" / "planos"  # planos del tráiler de lanzamiento, ya verticales, sin logos ni audio
 EXT_IMG = (".jpg", ".jpeg", ".png", ".webp")
 EXT_VID = (".mp4", ".mov", ".m4v", ".webm")
 CREDITO_OFICIAL = "Imágenes oficiales de Rockstar Games"
@@ -128,12 +130,18 @@ def indice() -> list[dict]:
             if VERTICAL in p.parents or p.name.startswith("."):
                 continue
             ext = p.suffix.lower()
-            if ext in EXT_VID:  # los «Video Clip» oficiales son bucles de 1–1,5 s y la «Cover Art» son logotipos:
-                continue        # del material oficial solo se usan las capturas (los tráilers, si se añaden, van aparte)
+            if ext in EXT_VID and p.parent != PLANOS:  # los «Video Clip» son bucles de 1–1,5 s, la «Cover Art» son
+                continue        # logotipos y el tráiler entero lleva rótulos: solo valen los planos recortados
             if ext in EXT_IMG or ext in EXT_VID:
                 out.append({"ruta": p, "tipo": "video" if ext in EXT_VID else "imagen", "origen": "oficial",
                             "etiquetas": _etiquetas(p)})
     return out
+
+
+@lru_cache(maxsize=1)
+def _planos_trailer() -> dict:
+    f = PLANOS / "planos.json"
+    return json.loads(f.read_text(encoding="utf-8")).get("planos", {}) if f.exists() else {}
 
 
 def _etiquetas(p: Path) -> set[str]:
@@ -141,6 +149,7 @@ def _etiquetas(p: Path) -> set[str]:
     texto = texto.replace("vintage_vice_city", "vintage_vc")  # el pack Vintage no es un sitio de Vice City
     et = {e for clave, es in POR_NOMBRE.items() if clave in texto for e in es}
     et |= set(ETIQUETAS_A_MANO.get(p.stem, []))
+    et |= set(_planos_trailer().get(p.stem, {}).get("etiquetas", []))
     if p.stem in PAISAJES:
         et |= {"leonida", "paisaje"}
     for tema, palabras in TEMAS.items():  # tus clips: persecucion-coche.mp4 → policía, coches
@@ -228,7 +237,7 @@ def miniatura(p: Path, w: int, h: int) -> Image.Image:
         cache = VERTICAL / (p.stem + "_poster.jpg")
         if not cache.exists():
             VERTICAL.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1.5", "-i", str(p), "-frames:v", "1", "-vf", "format=yuvj420p", "-q:v", "2",
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0.5", "-i", str(p), "-frames:v", "1", "-vf", "format=yuvj420p", "-q:v", "2",
                             str(cache)], check=True)
         p = cache
     im = Image.open(p).convert("RGB")

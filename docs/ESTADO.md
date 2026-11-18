@@ -9,14 +9,18 @@
 - Decisión de Javier: también **material oficial de Rockstar** (AGENTS.md actualizado; `fabrica.material_oficial: true`).
   Descargado de rockstargames.com/VI/media («Download and share»): 138 capturas, 51 Ultimate Edition, 12 Vintage
   Vice City y 9 clips en `assets/oficial/` (fuera de git, 328 MB). Los «Video Clip» duran 1–1,5 s y la «Cover Art»
-  son logotipos: no se usan. No se ha descargado ningún tráiler.
+  son logotipos: no se usan.
+- **Tráiler de lanzamiento oficial** (781,8 MB, misma página de Rockstar) en `assets/oficial/trailers/`: cortado en 28
+  planos verticales sin audio y sin logotipos ni rótulos (`planos/planos.json` con tiempos y etiquetas puestas mirando
+  cada plano). Son la primera opción del fondo: atracos, armas, coches, motos, persecuciones, barcos, aviones y fiesta
+  con vídeo en movimiento. Un plano más corto que la frase se pone a cámara lenta (hasta ×2) antes de repetirse.
 - `fabrica/biblioteca.py`: etiqueta cada archivo (por carpeta, nombre y a mano mirando cada imagen: atraco, armas,
   coches, motos, barcos, aviones, policía, ropa, fiesta, playa, ciudad, Leonida…) y elige para cada frase la imagen que
   mejor encaja, sin repetir seguidas. Tu gameplay (`assets/gameplay/`) pasa por delante.
 - Fondo: la imagen de cada frase a pantalla completa con zoom lento; en las rondas y los pasos la imagen va dentro de
   la tarjeta de GTA 6. Crédito en el cierre («Cuenta de fans · Imágenes oficiales de Rockstar Games») y en los textos.
 - **No hay tanques** en el material oficial: saldrán de tu gameplay. Lista de tomas: `docs/lista-tomas-gameplay.md`.
-- Muestra: `output/muestras/gta6_oficial_189438.mp4`. Pruebas: 69 en verde.
+- Muestras: `output/muestras/gta6_oficial_189438.mp4` (capturas) y `gta6_trailer_189438.mp4` (con el tráiler).
 
 ### Estilo «impacto» de los vídeos cortos — HECHO Y PROBADO (con voces de prueba y fondo gráfico)
 - A partir de 3 vídeos de referencia de Javier: letra Anton (OFL, `assets/fonts/`), amarillo + rojo sobre negro,

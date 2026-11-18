@@ -175,6 +175,15 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None,
     return clips, motivo + "vídeo real de fondo"
 
 
+def _duracion(p: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip() or 0)
+    except ValueError:
+        return 0.0
+
+
 def preparar_fondo(clips: list[Path], duraciones: list[float], salida: Path, transicion: float = 0.25) -> Path:
     """Une los clips en una pista vertical 1080×1920 de la duración exacta: zoom lento, color uniforme, viñeta y
     transiciones cortas (fundido de 0,25 s) entre clips. Los cortes caen donde cambia la frase."""
@@ -190,7 +199,12 @@ def preparar_fondo(clips: list[Path], duraciones: list[float], salida: Path, tra
         else:
             cmd += ["-stream_loop", "-1", "-t", f"{d:.3f}", "-i", str(c)]
         vel = "0.0016" if imagen else "0.0006"
-        fc.append(f"[{i}:v]scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,"
+        lento = ""
+        if not imagen:  # un plano corto se ralentiza (hasta ×2, a cámara lenta) antes de repetirse
+            dur = _duracion(c)
+            if 0 < dur < d:
+                lento = f"setpts={min(2.0, d / dur):.3f}*PTS,"
+        fc.append(f"[{i}:v]{lento}scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,"
                   f"zoompan=z='min(1.0+{vel}*on,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,"
                   f"trim=duration={d:.3f},setpts=PTS-STARTPTS,eq=brightness=-0.06:saturation=1.10:contrast=1.04,"
                   f"vignette=PI/5,setsar=1,format=yuv420p[c{i}]")

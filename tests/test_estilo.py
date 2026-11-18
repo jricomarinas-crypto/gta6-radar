@@ -149,7 +149,8 @@ class Biblioteca(unittest.TestCase):
 
     def test_sin_videos_cortos_ni_logos(self):
         from fabrica import biblioteca as B
-        self.assertFalse([x for x in B.indice() if x["origen"] == "oficial" and x["tipo"] == "video"])
+        malos = [x for x in B.indice() if x["origen"] == "oficial" and x["tipo"] == "video" and x["ruta"].parent != B.PLANOS]
+        self.assertEqual(malos, [])  # solo planos recortados del tráiler (sin logos ni rótulos)
 
 
 class Montaje(unittest.TestCase):

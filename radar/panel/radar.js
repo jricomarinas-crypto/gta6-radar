@@ -456,7 +456,7 @@ function piezaCard(p) {
       el('video', {src: `/media/${v.id}.mp4`, controls: '', preload: 'metadata', playsinline: ''}),
       el('div', {}, el('div', {class: 'am', text: `Versión ${v.n} · ${Math.round(v.duracion || 0)} s`}),
         el('div', {class: 'am', text: `Voz: ${(v.opciones || {}).voz === 'propia' ? 'la tuya' : 'Leo y Sofi (sintética)'} · Fondo: ${
-          (v.opciones || {}).fondo_usado === 'video' ? 'vídeo real' : 'gráfico'}${(v.opciones || {}).fondo_motivo && (v.opciones || {}).fondo_usado !== 'video' ? ' (' + v.opciones.fondo_motivo + ')' : ''}`}),
+          (v.opciones || {}).fondo_usado === 'video' ? 'vídeo real' : 'gráfico'}${(v.opciones || {}).fondo_motivo ? ' (' + v.opciones.fondo_motivo + ')' : ''}`}),
         ...Object.entries(q).map(([pl, r]) => el('div', {class: 'am'}, `${FAB.plataformas[pl] || pl}: `,
           el('span', {class: r.ok ? 'ok' : 'bad', text: r.ok ? '✓ control de calidad' : '✗ ' + r.fallos.join(' · ')}),
           (r.avisos || []).length ? el('div', {class: 'aviso-calidad', text: '⚠ Para que funcione mejor: ' + r.avisos.join(' · ')}) : '')),
@@ -494,7 +494,7 @@ function opcionesPieza(p) {
     s.addEventListener('change', async () => { try { await api(`/api/piezas/${p.id}/opciones`, {[nombre]: s.value}); }
       catch (e) { alert(e.message); } await fabPiezas(true); }); return s; };
   const caja = el('div', {class: 'fab-idea', style: 'margin:8px 0'},
-    el('div', {class: 'row'}, el('label', {class: 'am'}, 'Fondo ', sel('fondo', op.fondo, [['video', 'Vídeo real (Miami / Florida)'], ['grafico', 'Gráfico']])),
+    el('div', {class: 'row'}, el('label', {class: 'am'}, 'Fondo ', sel('fondo', op.fondo, [['video', 'GTA 6 de verdad (tu gameplay, tráiler y capturas)'], ['grafico', 'Gráfico']])),
       el('label', {class: 'am'}, 'Voz ', sel('voz', op.voz, [['propia', 'La mía (grabar)'], ['sintetica', 'Leo y Sofi (sintética)']]))));
   if (op.voz === 'propia' && (p.tomas || []).length) {
     const hechas = p.tomas.filter(x => x.valida).length;

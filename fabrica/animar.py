@@ -230,7 +230,7 @@ def _nota_hora(guion):
     return resto.upper() or "LOCAL"
 
 
-def _globo(esc, desde, hacia, isos, d=520, y=370):
+def _globo(esc, desde, hacia, isos, d=460, y=370):
     size = d + 2 * E.MARGEN_GLOBO
     x0, y0 = CX - size / 2, y
 

@@ -15,3 +15,7 @@ assets/broll/_pexels/
 # gameplay propio (pesa mucho; se queda en tu Mac)
 assets/gameplay/*
 !assets/gameplay/LEEME.md
+
+# clips de directos descargados y guiones de la capa propia (no se suben)
+estudio/streams/
+streams_hoy.txt

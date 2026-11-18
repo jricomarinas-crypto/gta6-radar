@@ -150,6 +150,16 @@ CREATE TABLE IF NOT EXISTS colaboradores (
     creado_en TEXT, actualizado_en TEXT
 );
 -- Fase 3: seguimiento de investigaciones (novedades del Radar desde tu última revisión)
+-- Módulo streams (docs/modulo-streams.md): niveles de permiso por streamer. P1 = OK por escrito; P0 = bloqueado.
+CREATE TABLE IF NOT EXISTS streamers (
+    id TEXT PRIMARY KEY, plataforma TEXT, nombre TEXT, url TEXT, idioma TEXT,
+    permiso TEXT CHECK (permiso IN ('P0','P1','P2')),
+    prueba_permiso TEXT,            -- enlace o ruta de la captura del OK
+    facecam_recorte TEXT, notas TEXT, actualizado_en TEXT
+);
+CREATE TABLE IF NOT EXISTS pieza_fuentes (    -- qué segundos de qué clip usa cada pieza (reglas de proporción)
+    pieza_id TEXT, clip_id TEXT, desde_s REAL, hasta_s REAL, PRIMARY KEY (pieza_id, clip_id, desde_s)
+);
 CREATE TABLE IF NOT EXISTS seguimientos (
     inv_id TEXT PRIMARY KEY, consultas TEXT NOT NULL, activo INTEGER DEFAULT 1, revisado_en TEXT, creado_en TEXT
 );

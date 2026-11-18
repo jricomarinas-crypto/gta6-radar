@@ -164,6 +164,22 @@
   actualizada: gameplay propio sí; tráilers, material de otros y logos de Rockstar no.
 - `tests/test_gameplay.py` (4) → 48 pruebas en verde; podcast demo OK.
 
+### Módulo streams, corte S0 — HECHO Y PROBADO con muestra sintética (18-nov)
+- Decisión de Javier: **solo streamers con permiso (P1)**; `streams.permitir_cita: false`. AGENTS.md actualizado.
+  Documentos: `docs/modulo-streams.md`, `docs/prompt-calidad-editorial.md` (aplicado), `docs/formato-videopodcast.md` (propuesto).
+- `python -m fabrica.streams`: `--permiso canal P1 --prueba "…"`, `--streamers`, `--urls lista [--simular]`.
+  Sin permiso no se descarga nada; vídeos de TikTok bloqueados; spoilers bloquean. yt-dlp + faster-whisper (local,
+  palabras dudosas marcadas). Plantilla de guion con idea central, clasificación del material, 3 ganchos y
+  puntuación 0–5 (heurística, no viralidad).
+- Montaje L2: gancho (congelado + voz) → clip → giro (congelado, zoom ×1,35 y flecha) → clip → cierre; crédito
+  «● EN DIRECTO · @canal en Twitch» todo el vídeo, marca discreta, subtítulos streamer amarillo / Leo-Sofía cian,
+  −14 LUFS, CRF 18. Exporta a TikTok/ y YouTube Shorts/ con .mp4, .txt (crédito + aviso IA), .srt, portada y
+  manifiesto (permiso, segundos usados, controles automáticos, estado «lista para revisión», nunca aprobado solo).
+- Comando `/streams` con el flujo editorial completo.
+- Probado: `tests/test_streams.py` (6); muestra sintética en `output/streams_muestra/` (NO demuestra calidad editorial
+  con contenido real). Limitaciones: detector de música y de cinemáticas (S2) → revisión humana en `_revisar.md`;
+  radar de clips de Twitch (S1) pendiente; sin streamers P1 todavía.
+
 ### Pendiente
 - Lo que pide Javier en megaprompt 2.0 (choques en su cabecera) y conectar YouTube Analytics (con su OK).
 

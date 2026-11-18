@@ -285,3 +285,15 @@ avisos:
   enviar_alertas: true
   enviar_aviso_episodio: true
   enviar_informe_operaciones: true   # informe diario del Agente de Operaciones (si es false, solo avisa si hay problemas)
+
+# ------------------------------------------------------------
+#  STREAMS — TikToks con momentos de directos de GTA 6 (docs/modulo-streams.md)
+# ------------------------------------------------------------
+streams:
+  activo: true
+  permitir_cita: false            # decisión de Javier (18-nov): solo streamers con permiso (P1)
+  cita_max_segundos_seguidos: 20  # solo aplica si permitir_cita: true (P2)
+  cita_max_proporcion: 0.5
+  clip_max_segundos: 40           # tramo máximo del clip en una pieza P1
+  modelo_whisper: "small"         # transcripción local (faster-whisper)
+  palabras_spoiler: ["final", "ending", "spoiler", "muere", "muerte de", "créditos", "última misión", "epílogo"]

@@ -228,6 +228,7 @@ fabrica:
     tiktok_larga: [61, 75]
     shorts: [25, 60]
   volumen_lufs: -14
+  estilo: "impacto"                 # impacto (letra Anton, animaciones: fabrica/animar.py) | clasico (fotogramas fijos)
   fondo_por_defecto: "video"        # video (Miami/Florida real de Pexels o assets/broll/) | grafico
   voz_por_defecto: "propia"         # propia (la grabas en el Estudio) | sintetica (Leo y Sofi, Edge TTS)
   broll:

@@ -352,7 +352,7 @@ def _planos(guion: dict, lines: list[dict], total: float) -> list[dict]:
         dur = max(0.05, end - prev)
         trozos = max(1, int(-(-dur // MAX_PLANO)))  # parte los planos largos: un cambio visual cada ≤ 2,8 s
         for _ in range(trozos):
-            planos.append({"speaker": ln["speaker"], "item": item, "revelado": i >= revela,
+            planos.append({"speaker": ln["speaker"], "item": item, "revelado": i >= revela, "linea": i,
                            "titular": src.get("en_pantalla") or None, "fase": fase,
                            "hasta": (visto if visto is not None else -1) if hay_items else None,
                            "dur": dur / trozos})
@@ -360,10 +360,15 @@ def _planos(guion: dict, lines: list[dict], total: float) -> list[dict]:
     return planos
 
 
-def fondo_grafico_movil(total: float, salida: Path) -> Path:
-    """El fondo gráfico de siempre, con un zoom lento continuo (antes era una imagen fija)."""
+def estilo() -> str:
+    """«impacto» (letra Anton, animaciones; fabrica/animar.py) o «clasico» (fotogramas fijos de siempre)."""
+    return (cfg().get("fabrica", {}).get("estilo") or "clasico").lower()
+
+
+def fondo_grafico_movil(total: float, salida: Path, imagen: Image.Image | None = None) -> Path:
+    """El fondo gráfico de siempre (o el que se pase), con un zoom lento continuo."""
     png = salida.with_suffix(".png")
-    _fondo().save(png)
+    (imagen or _fondo()).save(png)
     n = int(total * 30) + 2
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", str(png),
                     "-vf", f"scale=1188:2112,zoompan=z='1+0.06*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,setsar=1",
@@ -380,7 +385,11 @@ def montar(guion: dict, lines: list[dict], audio: Path, total: float, workdir: P
     workdir.mkdir(parents=True, exist_ok=True)
     planos = _planos(guion, lines, total)
     cache, items, cajas = {}, [], []
-    for k, pl in enumerate(planos, 1):
+    impacto = estilo() == "impacto"
+    if impacto:
+        from . import animar
+        items, cajas = animar.capa(guion, planos, workdir / "capa", velo=bool(clips))
+    for k, pl in enumerate([] if impacto else planos, 1):
         key = (pl["speaker"], pl["item"], pl["revelado"], pl["titular"], pl["fase"], pl["hasta"], k)
         p = workdir / f"f{len(cache):03d}.png"
         fotograma(guion, pl["speaker"], pl["item"], pl["revelado"], pl["titular"], True, pl["fase"], pl["hasta"],
@@ -399,14 +408,21 @@ def montar(guion: dict, lines: list[dict], audio: Path, total: float, workdir: P
             prev = end
         fondo = broll.preparar_fondo(por_linea, durs, workdir / "fondo.mp4")
     else:
-        fondo = fondo_grafico_movil(total, workdir / "fondo.mp4")
+        img = None
+        if impacto:
+            from . import estilo as kit
+            img = kit.fondo_impacto()
+        fondo = fondo_grafico_movil(total, workdir / "fondo.mp4", img)
     # subtítulos: dentro de la zona segura (140 px a los lados, base a 480 px del borde inferior)
-    ass = render.write_ass(lines, workdir / "subs.ass", W, H, 78, 480, 140, 3, True)
+    if impacto:
+        ass = render.write_ass(lines, workdir / "subs.ass", W, H, 92, 480, 140, 3, True, fuente="Anton")
+    else:
+        ass = render.write_ass(lines, workdir / "subs.ass", W, H, 78, 480, 140, 3, True)
     lufs = float(cfg().get("fabrica", {}).get("volumen_lufs", -14))
     out = workdir / "video.mp4"
     bar = {"verdad_bulo": GOLD, "ultima_hora": RED, "comparacion": GOLD, "guia": PINK}.get(guion["formato"], CYAN)
-    render.ffmpeg_compose(items, audio, ass, out, W, H, WAVE, total, bar_color=bar, fade=True, lufs=lufs, fondo=fondo,
-                          crf=18)
+    render.ffmpeg_compose(items, audio, ass, out, W, H, None if impacto else WAVE, total, bar_color=bar, fade=True,
+                          lufs=lufs, fondo=fondo, crf=18)
     unicas = sorted({tuple(c) for c in cajas})
     out.with_suffix(".montaje.json").write_text(json.dumps({
         "primer_fotograma": planos[0]["fase"] if planos else None,

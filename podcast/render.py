@@ -313,7 +313,8 @@ def _ass_color(hexc: str) -> str:
 
 
 def write_ass(lines: list[dict], path: Path, W: int, H: int, size: int, margin_v: int, margin_lr: int,
-              max_words: int, upper: bool, offset: float = 0.0, t0: float = 0.0, t1: float = 1e9):
+              max_words: int, upper: bool, offset: float = 0.0, t0: float = 0.0, t1: float = 1e9,
+              fuente: str = "Inter Display Black"):
     hosts = {h["id"]: h for h in cfg()["podcast"]["presentadores"]}
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -324,7 +325,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Main,Inter Display Black,{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,{max(3, size // 16)},2,2,{margin_lr},{margin_lr},{margin_v},1
+Style: Main,{fuente},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,{max(3, size // 16)},2,2,{margin_lr},{margin_lr},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -363,7 +364,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def _concat_file(items: list[tuple[Path, float]], path: Path) -> Path:
     out = []
     for p, dur in items:
-        out.append(f"file '{p.as_posix()}'\nduration {max(dur, 0.04):.3f}")
+        out.append(f"file '{p.as_posix()}'\nduration {max(dur, 0.01):.4f}")
     out.append(f"file '{items[-1][0].as_posix()}'")
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     return path
@@ -378,8 +379,8 @@ def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wav
     lst = _concat_file(items, work / (out.stem + "_frames.txt"))
     music = ROOT / (cfg()["podcast"].get("musica_fondo") or "_none_")
     has_music = music.is_file()
-    wx, wy, ww, wh = wave_box
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst)]
+    wx, wy, ww, wh = wave_box or (0, 0, 2, 2)
+    cmd =["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst)]
     cmd += ["-ss", f"{audio_ss:.3f}", "-t", f"{duration:.3f}", "-i", str(audio)]
     cmd += ["-f", "lavfi", "-i", f"color=c=0x{bar_color.lstrip('#')}:s={W}x8:r=30:d={duration:.3f}"]
     if has_music:
@@ -392,8 +393,8 @@ def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wav
         (f"[{i_fondo}:v]fps=30,format=rgba[base];[0:v]fps=30,format=rgba[fr];[base][fr]overlay=0:0:format=auto[bg]"
          if fondo else "[0:v]fps=30,format=rgba[bg]"),
         f"[1:a]aresample=48000{afade},asplit=3[voice][sc][aw]",
-        f"[aw]showwaves=s={ww}x{wh}:mode=cline:rate=30:scale=sqrt:draw=full:colors=0xFFFFFF,format=rgba,colorchannelmixer=aa=0.8[wv]",
-        f"[bg][wv]overlay={wx}:{wy}[v1]",
+        *([f"[aw]showwaves=s={ww}x{wh}:mode=cline:rate=30:scale=sqrt:draw=full:colors=0xFFFFFF,format=rgba,colorchannelmixer=aa=0.8[wv]",
+           f"[bg][wv]overlay={wx}:{wy}[v1]"] if wave_box else ["[aw]anullsink", "[bg]null[v1]"]),
         f"[v1]ass='{ass.as_posix()}':fontsdir='{FONTS.as_posix()}'[v2]",
         f"[v2][2:v]overlay=x='-w+w*t/{duration:.3f}':y={H - 8}:shortest=1,format=yuv420p[v]",
     ]

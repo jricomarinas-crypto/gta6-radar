@@ -3,6 +3,23 @@
 Última actualización: 16-nov-2026 (Claude Code). Documentos: `docs/megaprompt-claude-code.md` (manda),
 `docs/principios-producto.md`, `docs/plan-v2.md` (reconstruido del PDF; la versión anterior se sobrescribió por error).
 
+## Novedades del 18-nov-2026 (noche)
+
+### Estilo «impacto» de los vídeos cortos — HECHO Y PROBADO (con voces de prueba y fondo gráfico)
+- A partir de 3 vídeos de referencia de Javier: letra Anton (OFL, `assets/fonts/`), amarillo + rojo sobre negro,
+  pastillas «RONDA 1 | SALIDA», contador «1/5», tarjetas con borde, círculo VS, destello amarillo entre escenas y
+  cierre con «+ Seguir → ✓ Siguiendo» y «ENVIAR» (dibujo propio, sin logos de TikTok). Se copia el estilo, no el material.
+- `fabrica/estilo.py` (kit, curvas, globo con Natural Earth en `assets/mapas/`) y `fabrica/animar.py` (capa a 30 fps:
+  solo se guardan los fotogramas que se mueven). Plantillas: comparación → Rondas VS · lista por país → globo que gira
+  hasta el país · guía → tarjetas de pasos · verdad o bulo y última hora con el kit nuevo.
+- `config.yaml › fabrica.estilo: impacto` (por defecto); `clasico` deja los fotogramas fijos de antes.
+  Subtítulos en Anton; sin onda de audio. Montaje de un vídeo de 30 s: unos 7 s.
+- Pruebas: `tests/test_estilo.py` (10) + las 56 anteriores en verde; `podcast.run --demo --sin-subir` correcto.
+- Muestra: `output/muestras/estilo_impacto_189438.mp4` (guion 189438, voces Edge TTS, fondo gráfico).
+- **No probado todavía:** con gameplay real de fondo (llega desde el 19-nov) y en el Estudio con tu voz.
+- Pendiente: tarjetas con fotogramas de tu gameplay en la plantilla de pasos; el guion 189438 avisa de que el cierre
+  no repite ninguna palabra de la primera frase (bucle).
+
 ## Novedades del 17-nov-2026
 
 ### Vídeo real de fondo + tu voz — HECHO Y PROBADO (con clips y tomas simulados)

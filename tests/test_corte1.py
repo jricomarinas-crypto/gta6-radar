@@ -63,13 +63,18 @@ def poner_guion(t: dict, g: dict | None = None) -> Path:
     return ruta
 
 
-def hasta_video_aprobado(con, titulo) -> dict:
+def hasta_video_listo(con, titulo) -> dict:
     t = nueva_pieza(con, titulo)
     flujo.aprobar(con, t["id"], "idea")
     poner_guion(t)
     flujo.aprobar(con, t["id"], "guion")
     flujo.crear_video(con, t["id"])
     cola.procesar_pendientes(con)
+    return t
+
+
+def hasta_video_aprobado(con, titulo) -> dict:
+    t = hasta_video_listo(con, titulo)
     flujo.aprobar(con, t["id"], "video")
     return t
 
@@ -209,13 +214,17 @@ class Corte1(unittest.TestCase):
 
     def test_8_exportacion_fallida_no_dice_disponible(self):
         con = self.con
-        t = hasta_video_aprobado(con, "Exportación fallida")
+        t = hasta_video_listo(con, "Exportación fallida")
         base = RAIZ / "Punto de Control"
         base.mkdir(parents=True, exist_ok=True)
         carpetas = [base, *[p for p in base.rglob("*") if p.is_dir()]]
         for c in carpetas:
             os.chmod(c, 0o500)  # sin permiso de escritura
         try:
+            st = flujo.aprobar(con, t["id"], "video")  # aprobar intenta copiar al Mac y falla
+            self.assertTrue(st["aprobado"]["video"], "la aprobación se mantiene aunque falle la copia")
+            self.assertFalse(st["exportacion_auto"]["ok"])
+            self.assertIn("carpeta del Mac", st["exportacion_auto"]["aviso"])
             with self.assertRaises(flujo.Bloqueado) as ctx:
                 flujo.exportar(con, t["id"])
             self.assertIn("carpeta del Mac", str(ctx.exception))
@@ -226,6 +235,15 @@ class Corte1(unittest.TestCase):
         self.assertFalse(any(e.get("disponible") for e in st["exportacion"].values()))
         flujo.exportar(con, t["id"])  # con permisos, ahora sí
         self.assertTrue(all(e["disponible"] for e in flujo.estado(con, t["id"])["exportacion"].values()))
+
+    def test_9_aprobar_video_copia_solo_a_la_carpeta(self):
+        con = self.con
+        t = hasta_video_listo(con, "Copia al aprobar")
+        st = flujo.aprobar(con, t["id"], "video")  # sin pulsar «Exportar»
+        self.assertTrue(st["exportacion_auto"]["ok"], st["exportacion_auto"])
+        for pl in ("tiktok", "shorts"):
+            self.assertTrue(st["exportacion"][pl]["disponible"], st["exportacion"][pl])
+            self.assertTrue(Path(st["exportacion_auto"]["archivos"][pl]["ruta"]).exists())
 
 
 def rutas_dia() -> Path:

@@ -194,6 +194,16 @@ def aprobar(con, tid: str, tipo: str) -> dict:
         if not v or v["estado_produccion"] != "listo" or v.get("clave") != st["clave"]:
             raise Bloqueado("No hay un vídeo terminado con el guion actual.")
         db.aprobar(con, tid, "video", v["n"], v["guion_hash"])
+        # Al aprobar el vídeo se copia solo a la carpeta del Mac (~/Movies/Punto de Control/AAAA-MM-DD/).
+        # Si la copia falla, la aprobación se mantiene y se avisa: el botón «Exportar» queda para reintentar.
+        try:
+            exportado = exportar(con, tid)
+            aviso = None
+        except Bloqueado as e:
+            exportado, aviso = {}, f"Vídeo aprobado, pero no se pudo copiar a la carpeta del Mac: {e}"
+        st = estado(con, tid)
+        st["exportacion_auto"] = {"ok": aviso is None, "archivos": exportado, "aviso": aviso}
+        return st
     else:
         raise Bloqueado("Tipo de aprobación desconocido")
     return estado(con, tid)

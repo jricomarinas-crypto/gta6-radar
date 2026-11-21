@@ -463,7 +463,8 @@ function piezaCard(p) {
         ...p.cambios.filter(x => x.version_n).map(x => el('div', {class: 'am', text: `Cambios pedidos (v${x.version_n}): ${x.nota}`})))));
   }
   if (p.etapa === 'Revisión') acciones.append(
-    boton('Aprobar vídeo', () => api(`/api/piezas/${p.id}/aprobar`, {tipo: 'video'}), true),
+    boton('Aprobar vídeo', async () => { const r = await api(`/api/piezas/${p.id}/aprobar`, {tipo: 'video'});
+      if (r.exportacion_auto && !r.exportacion_auto.ok) alert(r.exportacion_auto.aviso); }, true),
     boton('Pedir cambios…', async () => { const n = prompt('¿Qué hay que cambiar?'); if (n) await api(`/api/piezas/${p.id}/cambios`, {nota: n}); }));
   if (['Exportación', 'Publicado'].includes(p.etapa)) {
     const ex = p.exportacion || {};

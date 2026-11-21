@@ -261,7 +261,7 @@ guion no válido explica todos los errores (`test_7`), exportación a carpeta si
 - **Formatos de arranque:** A (lista por país, última hora), B (verdad o bulo, GTA 5 frente a GTA 6), C (guía breve).
 - **Cola de render** (`fabrica/cola.py`): un vídeo a la vez, idempotente, cancelación, reintentos (máx. 3),
   recuperación tras cerrar el Estudio, etapas visibles sin porcentajes. Caché de voces por frase.
-- **Exportar** (`fabrica/exportar.py`): solo la versión aprobada; `.mp4 .txt .srt _portada.jpg .manifiesto.json`;
+- **Exportar** (`fabrica/exportar.py`): automático al pulsar «Aprobar vídeo» (21-nov; si falla, la aprobación se mantiene, avisa y queda el botón Exportar para reintentar); solo la versión aprobada; `.mp4 .txt .srt _portada.jpg .manifiesto.json`;
   idempotente; versión nueva = `_v2` sin pisar; «Marcar subido» pide la URL y mueve a `subidos/`.
 - **Modo suscripción** (`ia.modo: suscripcion`): ninguna llamada de pago; `radar/llm.py` lo impide con un mensaje claro;
   podcast y Shorts automáticos se saltan con aviso. Guiones: `/guiones-del-dia` (`.claude/commands/`),

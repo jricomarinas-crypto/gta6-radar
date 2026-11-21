@@ -1,0 +1,32 @@
+{
+  "id": "demo-mapa-leonida",
+  "oportunidad_id": "demo",
+  "variante": "mapa",
+  "plataformas": ["tiktok", "shorts"],
+  "duracion_objetivo_s": 30,
+  "ganchos": ["DEMO: el mapa de Leonida", "¿Dónde está Vice City?", "4 zonas en 30 segundos"],
+  "gancho_elegido": 0,
+  "escenas": [
+    {"voz": "sofi", "texto": "¿Sabes dónde cae cada zona de Leonida?", "en_pantalla": "DEMO: el mapa de Leonida"},
+    {"voz": "leo", "texto": "Te lo enseño en el mapa, zona por zona.",
+     "afirmaciones": [{"texto": "GTA 6 transcurre en el estado de Leonida, con Vice City", "etiqueta": "CONFIRMADO",
+                       "fuente": "https://www.rockstargames.com/VI", "fecha": "2026-11-21"}]},
+    {"voz": "leo", "texto": "Vice City, la gran ciudad, en la costa este.", "item": 0},
+    {"voz": "sofi", "texto": "¡Abajo, los cayos! Puro paraíso.", "item": 1},
+    {"voz": "leo", "texto": "En el centro, los pantanos de Grassrivers.", "item": 2},
+    {"voz": "sofi", "texto": "Y al noroeste, Port Gellhorn.", "item": 3},
+    {"voz": "sofi", "texto": "¿Dónde vas a ir tú primero?"}
+  ],
+  "cierre": "¿Dónde vas a ir tú primero?",
+  "titulos": {"tiktok": "Demo del formato mapa", "shorts": "GTA 6: demo del formato mapa"},
+  "descripcion": "Vídeo de demostración del formato mapa (posiciones ilustrativas).",
+  "hashtags": ["#GTA6", "#demo"],
+  "aviso_spoilers": false,
+  "fuente": "Demo",
+  "datos": {"lugares": [
+    {"nombre": "Vice City", "zona": "vice city", "dato": "La gran ciudad de Leonida"},
+    {"nombre": "Leonida Keys", "zona": "leonida keys", "dato": "Los cayos del sur"},
+    {"nombre": "Grassrivers", "zona": "grassrivers", "dato": "Pantanos y caimanes"},
+    {"nombre": "Port Gellhorn", "zona": "port gellhorn", "dato": "Puerto del noroeste"}
+  ]}
+}

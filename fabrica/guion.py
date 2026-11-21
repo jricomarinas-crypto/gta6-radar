@@ -6,7 +6,7 @@ Esquema (lo que escribe Claude en estudio/guiones/AAAA-MM-DD/<encargo>.json):
   "id": "2026-11-18-hora-por-pais",          # libre
   "oportunidad_id": "kit-hora-por-pais",     # la idea de la que sale
   "formato": "A | B | C",                    # A novedad verificada · B explicación/comparación · C guía breve
-  "variante": "lista_pais | ultima_hora | verdad_bulo | comparacion | guia",
+  "variante": "lista_pais | ultima_hora | verdad_bulo | comparacion | guia | mapa | top",
   "plataformas": ["tiktok", "shorts"],
   "duracion_objetivo_s": 35,
   "ganchos": ["gancho 1", "gancho 2", "gancho 3"],   # 3 tipos distintos; ≤ 6 palabras para el texto grande
@@ -30,7 +30,12 @@ Esquema (lo que escribe Claude en estudio/guiones/AAAA-MM-DD/<encargo>.json):
     "afirmacion": "...", "veredicto": "VERDAD | BULO | A MEDIAS | SIN CONFIRMAR",
     "titular": "...", "detalle": "...", "hora": "...",
     "filas": [{"aspecto": "Mapa", "a": "GTA 5", "b": "GTA 6"}],
-    "pasos": ["Paso 1", "Paso 2"]
+    "pasos": ["Paso 1", "Paso 2"],
+    "lugares": [{"nombre": "Vice City", "zona": "vice city", "dato": "Playas, neón y crimen"}],   # mapa (2-6)
+        # zona: vice city · leonida keys · grassrivers · ambrosia · port gellhorn · mount kalaga (o lon/lat a mano)
+    "top": [{"nombre": "Moto deportiva", "categoria": "Motos", "dato": "Sale en el tráiler 2",     # top (2-6)
+             "stats": [{"nombre": "Velocidad", "valor": 9}]}],    # 0-3 barras, valor 0-10
+    "cuenta_atras": true                                          # top: el primero que sale es el último puesto
   }
 }
 """
@@ -149,7 +154,24 @@ def validar(g: dict) -> tuple[dict, list[str]]:
         errores.append("comparacion necesita entre 2 y 6 filas en datos.filas")
     if var == "guia" and not 2 <= len(d.get("pasos") or []) <= 6:
         errores.append("guia necesita entre 2 y 6 pasos en datos.pasos")
-    n_items = len(d.get("lista") or d.get("filas") or d.get("pasos") or [])
+    if var == "mapa":
+        if not 2 <= len(d.get("lugares") or []) <= 6:
+            errores.append("mapa necesita entre 2 y 6 lugares en datos.lugares")
+        for k, lu in enumerate(d.get("lugares") or []):
+            if not str(lu.get("nombre", "")).strip():
+                errores.append(f"mapa: el lugar {k + 1} no tiene nombre")
+    if var == "top":
+        if not 2 <= len(d.get("top") or []) <= 6:
+            errores.append("top necesita entre 2 y 6 puestos en datos.top")
+        for k, it in enumerate(d.get("top") or []):
+            if not str(it.get("nombre", "")).strip():
+                errores.append(f"top: el puesto {k + 1} no tiene nombre")
+            for st in it.get("stats") or []:
+                if not isinstance(st.get("valor"), (int, float)) or not 0 <= st["valor"] <= 10:
+                    errores.append(f"top: «{it.get('nombre', '')}» tiene una barra con valor fuera de 0-10")
+            if len(it.get("stats") or []) > 3:
+                avisos.append(f"top: «{it.get('nombre', '')}» tiene más de 3 barras; solo se ven 3")
+    n_items = len(d.get("lista") or d.get("filas") or d.get("pasos") or d.get("lugares") or d.get("top") or [])
     for e in escenas:
         if "item" in e and not (isinstance(e["item"], int) and 0 <= e["item"] < n_items):
             e.pop("item")

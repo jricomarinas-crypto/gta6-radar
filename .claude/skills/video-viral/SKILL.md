@@ -33,6 +33,17 @@ Hay que cumplir lo que se promete. Un gancho que el vídeo no paga hunde tambié
 - **Vídeos de más de 30 s:** un segundo gancho hacia la mitad.
 - **Lo más fuerte primero,** pero se guarda una recompensa para el final.
 
+### Leo y Sofi en pantalla
+Con voz sintética, Leo (gorra cian con gafas de aviador, camisa abierta) y Sofi (melena, gafas de sol en la cabeza,
+aros) salen animados en la franja y = 1030-1340, encima de los subtítulos: boca al ritmo de la voz, el que escucha
+mira y reacciona (duda ante «?», sorpresa ante «!» o un veredicto, risa con «jaja»). No dejes contenido importante
+en esa franja. Son personajes originales: nunca se parecen a Jason ni a Lucia.
+
+### Formatos visuales
+`mapa` (zoom de una zona de Leonida a otra, con pin) y `top` (fichas #3 → #1 con foto y barras que se llenan) son
+los más parecidos a lo que funciona en TikTok de GTA (mapas, rankings de vehículos, «qué harías»). Úsalos cuando el
+tema lo permita; una ficha o un lugar por escena con `item`.
+
 ## 3. Cierre en bucle
 
 - La última frase enlaza con la primera, de modo que el vídeo se repite sin que se note el corte.

@@ -1,0 +1,33 @@
+{
+  "id": "demo-top-vehiculos",
+  "oportunidad_id": "demo",
+  "variante": "top",
+  "plataformas": ["tiktok", "shorts"],
+  "duracion_objetivo_s": 30,
+  "ganchos": ["DEMO: top 3 vehículos", "El número 1 te sorprende", "¿Moto o helicóptero?"],
+  "gancho_elegido": 0,
+  "escenas": [
+    {"voz": "leo", "texto": "¿Cuál es el mejor vehículo para escapar?", "en_pantalla": "DEMO: top 3 vehículos"},
+    {"voz": "sofi", "texto": "Top tres, y el número uno te sorprende.",
+     "afirmaciones": [{"texto": "Ranking de ejemplo (opinión de la demo)", "etiqueta": "OPINIÓN",
+                       "fuente": "https://www.rockstargames.com/VI", "fecha": "2026-11-21"}]},
+    {"voz": "sofi", "texto": "Tercero, la moto: rápida entre el tráfico.", "item": 0},
+    {"voz": "leo", "texto": "Segundo, la lancha: por los canales nadie te sigue.", "item": 1},
+    {"voz": "sofi", "texto": "¡Y el número uno, el helicóptero!", "item": 2},
+    {"voz": "leo", "texto": "¿Tú con cuál escaparías?"}
+  ],
+  "cierre": "¿Tú con cuál escaparías?",
+  "titulos": {"tiktok": "Demo del formato top", "shorts": "GTA 6: demo del formato top"},
+  "descripcion": "Vídeo de demostración del formato top (datos inventados).",
+  "hashtags": ["#GTA6", "#demo"],
+  "aviso_spoilers": false,
+  "fuente": "Demo",
+  "datos": {"cuenta_atras": true, "top": [
+    {"nombre": "Moto", "categoria": "Para escapar", "dato": "Se cuela entre el tráfico",
+     "stats": [{"nombre": "Velocidad", "valor": 8}, {"nombre": "Control", "valor": 6}]},
+    {"nombre": "Lancha", "categoria": "Para escapar", "dato": "Los canales son tuyos",
+     "stats": [{"nombre": "Velocidad", "valor": 7}, {"nombre": "Sigilo", "valor": 8}]},
+    {"nombre": "Helicóptero", "categoria": "Para escapar", "dato": "Nadie te sigue por el aire",
+     "stats": [{"nombre": "Velocidad", "valor": 9}, {"nombre": "Sigilo", "valor": 4}, {"nombre": "Alcance", "valor": 10}]}
+  ]}
+}

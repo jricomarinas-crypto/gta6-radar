@@ -6,7 +6,8 @@ los fotogramas fijos del estilo clásico, así que el resto del montaje (fondo, 
 
 Plantillas por variante del guion:
   comparacion → Rondas VS · lista_pais → Hora por país (globo) · guia → Pasos con tarjetas ·
-  verdad_bulo / ultima_hora → tarjeta con el kit nuevo. Gancho al principio y cierre con Seguir/Enviar al final.
+  verdad_bulo / ultima_hora → tarjeta con el kit nuevo · mapa → mapa ilustrativo de Leonida con zoom y pin ·
+  top → fichas con número, foto y barras (coches, motos, helicópteros…). Gancho al principio y cierre con Seguir/Enviar al final.
 """
 from __future__ import annotations
 
@@ -347,6 +348,155 @@ def _ultima_hora(esc, guion, titular):
         esc.centrar(E.banda(titular), y, "subir", 0.35)
 
 
+# ------------------------------------------------------------------ mapa de Leonida: zoom y pin
+MAPA_W, MAPA_H, MAPA_Y = 880, 620, 370
+
+
+def _marco_mapa(img: Image.Image) -> Image.Image:
+    t = Image.new("RGBA", (MAPA_W, MAPA_H), (0, 0, 0, 0))
+    mascara = Image.new("L", (MAPA_W, MAPA_H), 0)
+    ImageDraw.Draw(mascara).rounded_rectangle((0, 0, MAPA_W - 1, MAPA_H - 1), 22, fill=255)
+    t.paste(img, (0, 0), mascara)
+    ImageDraw.Draw(t).rounded_rectangle((0, 0, MAPA_W - 1, MAPA_H - 1), 22, outline=E.AMARILLO, width=6)
+    return t
+
+
+def _pie_mapa(nombre: str, dato: str) -> Image.Image:
+    """Nombre y dato sobre un degradado oscuro, en la parte de abajo del mapa."""
+    pie = Image.new("RGBA", (MAPA_W, 210), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pie)
+    for y in range(210):
+        d.line([(0, y), (MAPA_W, y)], fill=(5, 5, 12, int(230 * min(1, y / 120))))
+    n = E.bloque(nombre, 800, 1, 96, 56, [E.AMARILLO], trazo=5)
+    E.encima(pie, n, MAPA_W / 2, 92)
+    if dato:
+        E.encima(pie, E.bloque(dato, 800, 1, 44, 28, [E.BLANCO], trazo=3, ruta=str(F_BOLD), mayus=False), MAPA_W / 2, 165)
+    return pie
+
+
+def _vista_animada(esc, desde, hacia, pines, activo, con_pie=None):
+    """Dibuja el mapa moviéndose de «desde» a «hacia» (lon, lat, zoom) en 0,7 s; el pin cae al final."""
+    from . import mapa
+    x0 = CX - MAPA_W // 2
+
+    def dibujar(im, t):
+        p = E.en_s(t / 0.7)
+        lon = desde[0] + (hacia[0] - desde[0]) * p
+        lat = desde[1] + (hacia[1] - desde[1]) * p
+        zoom = desde[2] * (hacia[2] / desde[2]) ** p          # zoom exponencial: se ve natural
+        vista = mapa.vista(lon, lat, zoom, MAPA_W, MAPA_H, pines, activo, (t - 0.55) / 0.4)
+        if con_pie is not None:
+            vista.alpha_composite(con_pie, (0, MAPA_H - con_pie.height))
+        E._comp(im, _marco_mapa(vista), x0, MAPA_Y)
+
+    esc.debajo.append(dibujar)
+    esc.ventanas.append((0.0, 1.0))
+    esc.cajas.append([x0, MAPA_Y, x0 + MAPA_W, MAPA_Y + MAPA_H])
+
+
+def _pines(guion):
+    from . import mapa
+    return [(lu.get("nombre", ""), *mapa.punto(lu)) for lu in guion.get("lugares") or []]
+
+
+def _lugar(esc, guion, i, ctx):
+    from . import mapa
+    lugares = guion.get("lugares") or []
+    lu, n = lugares[i], len(lugares)
+    _pill(esc, "MAPA", f"{i + 1}/{n}")
+    pines = _pines(guion)
+    hacia = (pines[i][1], pines[i][2], 2.4)
+    desde = ctx.get("mapa") or mapa.encuadre([(p[1], p[2]) for p in pines], MAPA_W, MAPA_H)
+    ctx["mapa"] = hacia
+    _vista_animada(esc, desde, hacia, pines, i, _pie_mapa(lu.get("nombre", ""), str(lu.get("dato", "") or "")))
+
+
+def _resumen_mapa(esc, guion, titular, ctx):
+    from . import mapa
+    pines = _pines(guion)
+    _pill(esc, "MAPA", f"{len(pines)} ZONAS")
+    hacia = mapa.encuadre([(p[1], p[2]) for p in pines], MAPA_W, MAPA_H)
+    desde = ctx.get("mapa") or (hacia[0], hacia[1], hacia[2] * 0.8)
+    ctx["mapa"] = hacia
+    _vista_animada(esc, desde, hacia, pines, None)
+    if titular:
+        esc.centrar(E.banda(titular), MAPA_Y + MAPA_H + 16, "subir", 0.5)
+
+
+# ------------------------------------------------------------------ top: fichas con número, foto y barras
+def _puesto(guion, i):
+    n = len(guion.get("top") or [])
+    return n - i if guion.get("cuenta_atras", True) else i + 1
+
+
+def _barras(esc, stats, x, y, ancho):
+    """Barras de 0 a 10 que se llenan al entrar (máximo 3)."""
+    f = E.letra(36)
+    filas = []
+    for k, st in enumerate(stats[:3]):
+        filas.append((str(st.get("nombre", "")).upper(), max(0.0, min(10.0, float(st.get("valor", 0)))), y + k * 62))
+
+    def dibujar(im, t):
+        d = ImageDraw.Draw(im)
+        for k, (nombre, valor, yy) in enumerate(filas):
+            p = E.suave((t - 0.35 - 0.1 * k) / 0.6)
+            d.text((x, yy + 20), nombre, font=f, fill=E.BLANCO, anchor="lm", stroke_width=3, stroke_fill=E.NEGRO)
+            bx = x + 300
+            d.rounded_rectangle((bx, yy + 4, x + ancho, yy + 36), 10, fill=(255, 255, 255, 40))
+            if p > 0:
+                d.rounded_rectangle((bx, yy + 4, bx + max(20, (x + ancho - bx) * valor / 10 * p), yy + 36), 10,
+                                    fill=E.AMARILLO)
+            d.text((x + ancho - 10, yy + 20), f"{valor * p:.0f}/10" if p > 0 else "", font=E.letra(28), fill=E.NEGRO,
+                   anchor="rm")
+
+    if filas:
+        esc.encima.append(dibujar)
+        esc.ventanas.append((0.35, 1.25))
+        esc.cajas.append([x, y, x + ancho, y + 62 * len(filas)])
+
+
+def _top_item(esc, guion, i, titular, ctx=None):
+    items = guion.get("top") or []
+    it, n = items[i], len(items)
+    _pill(esc, f"TOP {n}", str(it.get("categoria", "") or "GTA 6"))
+    stats = it.get("stats") or []
+    alto = 640
+    t = E.tarjeta(880, alto)
+    foto = _imagen_linea(guion, ctx or {})
+    if foto:
+        _foto(t, foto)
+    d = ImageDraw.Draw(t)
+    d.text((34, 6), f"#{_puesto(guion, i)}", font=E.letra(180), fill=E.AMARILLO, stroke_width=7,
+           stroke_fill=(0, 0, 0, 255))
+    ns = min(3, len(stats))
+    barras_y = alto - 36 - 62 * ns                       # de abajo arriba: barras, dato, nombre
+    dato_c = barras_y - 30
+    nb = E.bloque(str(it.get("nombre", "")), 800, 1, 100, 56, [E.BLANCO], trazo=6)
+    if it.get("dato"):
+        E.encima(t, E.bloque(str(it["dato"]), 800, 1, 40, 26, [E.GRIS], trazo=3, ruta=str(F_BOLD), mayus=False),
+                 440, dato_c)
+    E.encima(t, nb, 440, (dato_c - 34 if it.get("dato") else barras_y - 10) - nb.height / 2)
+    y = esc.centrar(t, 370, "golpe")
+    _barras(esc, stats, X0 + 40, 370 + barras_y, 800)
+    if titular and not stats:
+        esc.centrar(E.banda(titular), y + 14, "subir", 0.35)
+
+
+def _resumen_top(esc, guion, titular):
+    items = (guion.get("top") or [])[:6]
+    _pill(esc, f"TOP {len(items)}", str((items[0].get("categoria") if items else "") or "GTA 6"))
+    y = 360
+    orden = sorted(range(len(items)), key=lambda k: _puesto(guion, k))
+    for j, k in enumerate(orden):
+        fila = E.tarjeta(880, 100, borde=(255, 212, 0, 140), grosor=4, radio=16)
+        d = ImageDraw.Draw(fila)
+        d.text((34, 50), f"#{_puesto(guion, k)}", font=E.letra(56), fill=E.AMARILLO, anchor="lm")
+        d.text((846, 50), "?", font=E.letra(62), fill=E.ROJO, anchor="rm")
+        y = esc.poner(fila, X0, y, "subir", 0.08 * j) + 14
+    if titular:
+        esc.centrar(E.banda(titular), y + 10, "subir", 0.5)
+
+
 # ------------------------------------------------------------------ escenas y capa
 def _clave(guion: dict, pl: dict, linea: int) -> tuple:
     """Lo que define qué se ve. Si no cambia entre planos, la escena sigue (sin volver a animar la entrada)."""
@@ -358,7 +508,7 @@ def _tipo(guion: dict, pl: dict, linea: int) -> str:
     if linea == len(lineas) - 1 and lineas[linea]["texto"].strip().endswith("?") and linea > 0:
         return "cierre"
     if pl["fase"] == "gancho":
-        if linea > 0 and guion["formato"] in ("comparacion", "lista_pais", "guia"):
+        if linea > 0 and guion["formato"] in ("comparacion", "lista_pais", "guia", "mapa", "top"):
             return "resumen"
         return "gancho"
     return "cuerpo"
@@ -374,7 +524,7 @@ def construir(guion: dict, pl: dict, linea: int, paso: int, pasos: int, ctx: dic
             fondo = _velo()
     else:
         # con tarjeta de imagen (rondas, pasos) el fondo se oscurece más; en el resto se ve el juego detrás
-        con_tarjeta = pl.get("item") is not None and guion["formato"] in ("comparacion", "guia")
+        con_tarjeta = pl.get("item") is not None and guion["formato"] in ("comparacion", "guia", "top", "mapa")
         fondo = E.panel(165 if con_tarjeta else 95) if velo else None
     ctx["linea"] = linea
     esc = Escena(fondo)
@@ -405,6 +555,20 @@ def construir(guion: dict, pl: dict, linea: int, paso: int, pasos: int, ctx: dic
             _titular(esc, titular)
         else:
             _resumen_pasos(esc, guion, titular)
+    elif f == "mapa":
+        if item is not None and item < len(guion.get("lugares") or []):
+            _lugar(esc, guion, item, ctx)
+        elif titular and tipo == "cuerpo":
+            _titular(esc, titular)
+        else:
+            _resumen_mapa(esc, guion, titular, ctx)
+    elif f == "top":
+        if item is not None and item < len(guion.get("top") or []):
+            _top_item(esc, guion, item, titular, ctx)
+        elif titular and tipo == "cuerpo":
+            _titular(esc, titular)
+        else:
+            _resumen_top(esc, guion, titular)
     elif f == "verdad_bulo":
         _verdad(esc, guion, pl.get("revelado"), nuevo_revelado, titular)
     else:

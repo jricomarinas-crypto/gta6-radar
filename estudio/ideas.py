@@ -27,6 +27,8 @@ VARIANTES = {
     "verdad_bulo": ("B", "Verdad o bulo"),
     "comparacion": ("B", "GTA 5 frente a GTA 6"),
     "guia": ("C", "Guía breve"),
+    "mapa": ("C", "Mapa de Leonida"),
+    "top": ("B", "Top con fichas (coches, motos, helicópteros…)"),
 }
 FORMATOS = {"A": "Novedad verificada", "B": "Explicación o comparación", "C": "Descubrimiento o guía breve"}
 PLATAFORMAS = {"tiktok": "TikTok", "shorts": "YouTube Shorts"}

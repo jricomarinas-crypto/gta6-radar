@@ -226,7 +226,7 @@
 - Probado: `tests/test_streams.py` (8, incluidas las de producción).
 
 ### Pendiente
-- Videopódcast animado de Leo y Sofía (plan aprobado): paso 1, diseños de los personajes para que Javier elija.
+- Videopódcast animado de Leo y Sofía: HECHO en los cortos (21-nov), ver abajo. Falta el vídeo largo horizontal.
 - Lo que pide Javier en megaprompt 2.0 (choques en su cabecera) y conectar YouTube Analytics (con su OK).
 
 ### Documentos
@@ -295,3 +295,18 @@ guion no válido explica todos los errores (`test_7`), exportación a carpeta si
 ## Siguiente paso
 Javier prueba el corte 1 (3 pasos en README) y decide: publicar las piezas del 18-19 nov con este flujo, o empezar el
 corte 2 (historias y prioridad explicable).
+
+## Sesión 21-nov-2026 — carpeta al aprobar, Leo y Sofi animados, formatos mapa y top
+### HECHO
+- «Aprobar vídeo» copia solo a `~/Movies/Punto de Control/<fecha>/` (si falla, sigue aprobado y avisa).
+- Leo y Sofi rediseñados con aire GTA (`fabrica/personajes.py`) y animados en los cortos (`fabrica/presentadores.py`):
+  boca al volumen real de la voz, parpadeo, miradas, reacciones del que escucha; franja y = 1030-1340.
+  Solo con voz sintética (`fabrica.presentadores: animados` en config.yaml). OJO: `voz_por_defecto` sigue en «propia».
+- Formatos nuevos: `mapa` (mapa ilustrativo propio de Leonida, `fabrica/mapa.py`, zoom y pin) y `top` (fichas #3→#1
+  con foto y barras). Ejemplos en `examples/guion_demo_{mapa,top}.json`; muestras en `output/muestras/muestra_*.mp4`.
+- 76 pruebas OK (`tests/test_presentadores.py` nuevo).
+### Limitaciones
+- La foto de cada ficha la elige la biblioteca por palabras: con pocos clips de motos/helicópteros puede salir un coche.
+  Más gameplay propio etiquetado en `assets/gameplay/` lo arregla.
+- El mapa NO es el del juego: contorno de Florida dibujado y posiciones aproximadas (se dice en pantalla).
+

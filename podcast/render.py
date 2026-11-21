@@ -372,9 +372,10 @@ def _concat_file(items: list[tuple[Path, float]], path: Path) -> Path:
 
 def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wave_box: tuple, duration: float,
                    bar_color: str = PINK, audio_ss: float = 0.0, fade: bool = False, lufs: float = -15,
-                   fondo: Path | None = None, crf: int = 21):
+                   fondo: Path | None = None, crf: int = 21, encima: tuple | None = None):
     """fondo: vídeo de fondo opcional (W×H, ya con la duración justa). Si se da, los fotogramas van encima
-    con transparencia (PNG RGBA); si no, los fotogramas son la imagen completa, como siempre."""
+    con transparencia (PNG RGBA); si no, los fotogramas son la imagen completa, como siempre.
+    encima: (items, x, y) otra pista de PNG con transparencia (Leo y Sofi animados) que va sobre la imagen y bajo los subtítulos."""
     work = out.parent
     lst = _concat_file(items, work / (out.stem + "_frames.txt"))
     music = ROOT / (cfg()["podcast"].get("musica_fondo") or "_none_")
@@ -388,6 +389,9 @@ def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wav
     i_fondo = 4 if has_music else 3
     if fondo:
         cmd += ["-i", str(fondo)]
+    i_encima = i_fondo + (1 if fondo else 0)
+    if encima:
+        cmd += ["-f", "concat", "-safe", "0", "-i", str(_concat_file(encima[0], work / (out.stem + "_encima.txt")))]
     afade = f",afade=t=in:d=0.25,afade=t=out:st={max(0, duration - 0.6):.2f}:d=0.6" if fade else ""
     fc = [
         (f"[{i_fondo}:v]fps=30,format=rgba[base];[0:v]fps=30,format=rgba[fr];[base][fr]overlay=0:0:format=auto[bg]"
@@ -395,7 +399,9 @@ def ffmpeg_compose(items, audio: Path, ass: Path, out: Path, W: int, H: int, wav
         f"[1:a]aresample=48000{afade},asplit=3[voice][sc][aw]",
         *([f"[aw]showwaves=s={ww}x{wh}:mode=cline:rate=30:scale=sqrt:draw=full:colors=0xFFFFFF,format=rgba,colorchannelmixer=aa=0.8[wv]",
            f"[bg][wv]overlay={wx}:{wy}[v1]"] if wave_box else ["[aw]anullsink", "[bg]null[v1]"]),
-        f"[v1]ass='{ass.as_posix()}':fontsdir='{FONTS.as_posix()}'[v2]",
+        *([f"[{i_encima}:v]fps=30,format=rgba[pj]", f"[v1][pj]overlay={encima[1]}:{encima[2]}:format=auto:eof_action=repeat[v1b]"]
+          if encima else ["[v1]null[v1b]"]),
+        f"[v1b]ass='{ass.as_posix()}':fontsdir='{FONTS.as_posix()}'[v2]",
         f"[v2][2:v]overlay=x='-w+w*t/{duration:.3f}':y={H - 8}:shortest=1,format=yuv420p[v]",
     ]
     if has_music:

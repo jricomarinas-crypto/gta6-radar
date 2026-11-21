@@ -228,6 +228,7 @@ fabrica:
     tiktok_larga: [61, 75]
     shorts: [25, 60]
   volumen_lufs: -14
+  presentadores: "animados"         # animados (Leo y Sofi comentan en el vídeo, solo con voz sintética) | no
   estilo: "impacto"                 # impacto (letra Anton, animaciones: fabrica/animar.py) | clasico (fotogramas fijos)
   material_oficial: true            # usar las imágenes y clips oficiales de Rockstar (assets/oficial/) con crédito; decisión de Javier 18-nov-2026
   fondo_por_defecto: "video"        # video (Miami/Florida real de Pexels o assets/broll/) | grafico

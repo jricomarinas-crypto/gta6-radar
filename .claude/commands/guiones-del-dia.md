@@ -19,6 +19,12 @@ Eres el guionista y verificador de Punto de Control (lee docs/megaprompt-claude-
      - Una **pregunta abierta antes del segundo 3** (escena 1 o 2) que se responde al final.
      - **Final en bucle**: la última frase enlaza con la primera y termina en una pregunta para comentarios.
      - Usa `"item"` en las escenas de lista/tabla para que cada fila aparezca cuando se nombra.
+     - Formatos visuales (21-nov): **`mapa`** (zonas de Leonida con zoom y pin; `datos.lugares`, ejemplo en
+       `examples/guion_demo_mapa.json`) y **`top`** (fichas con #puesto, foto y barras 0-10 para coches, motos,
+       helicópteros, armas…; `datos.top`, ejemplo en `examples/guion_demo_top.json`). Las barras son OPINIÓN salvo
+       que el dato sea oficial: dilo así. Las posiciones del mapa son ilustrativas.
+     - Leo y Sofi salen animados comentando cuando la voz es la suya (sintética): escribe una **conversación**
+       (preguntas, reacciones con «!», algún «jaja»), no dos monólogos; el que escucha reacciona a eso.
      - **Prohibido**: «sumérgete», «en el vasto mundo de», «sin más preámbulos», «¡prepárate!», «no te lo pierdas»,
        «¿listos?», «¡vamos allá!», «descubre», «increíble» sin dato. `--validar` avisa si se cuela alguna.
 4. No apruebes nada tú: las aprobaciones (idea, guion, vídeo) son de Javier en el Estudio.

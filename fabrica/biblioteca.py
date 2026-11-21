@@ -45,12 +45,12 @@ TEMAS = {
     "ropa": ["ropa", "look", "looks", "outfit", "outfits", "peinado", "peinados", "estilo", "tatuaje", "tatuajes", "moda",
              "personalizar", "personalizacion"],
     "fiesta": ["fiesta", "fiestas", "club", "clubes", "discoteca", "musica", "bailar", "noche"],
-    "playa": ["playa", "playas", "piscina", "mar", "bucear", "cayos", "costa"],
-    "ciudad": ["ciudad", "edificios", "rascacielos", "calles"],
+    "playa": ["playa", "playas", "piscina", "mar", "bucear", "cayos", "costa", "keys"],
+    "ciudad": ["ciudad", "edificios", "rascacielos", "calles", "ambrosia", "gellhorn"],
     "vicecity": ["vice"],
     "leonida": ["leonida", "estado", "region", "regiones", "mapa", "zonas", "lugares"],
     "naturaleza": ["pantano", "pantanos", "naturaleza", "bosque", "parque", "animal", "animales", "caiman", "caimanes",
-                   "cocodrilo", "fauna", "especies", "campo"],
+                   "cocodrilo", "fauna", "especies", "campo", "grassrivers", "kalaga", "montana"],
     "personajes": ["protagonista", "protagonistas", "personaje", "personajes", "jason", "lucia", "pareja"],
     "dinero": ["dinero", "precio", "precios", "dolares", "pagar", "edicion", "ediciones", "ultimate"],
     "tanques": ["tanque", "tanques", "militar", "ejercito"],
@@ -173,7 +173,9 @@ def disponibles() -> list[dict]:
 def textos_escenas(g: dict) -> list[str]:
     """Lo que «se ve» en cada escena del guion: su texto, lo que sale en pantalla, su broll y la fila de datos."""
     d = g.get("datos") or {}
-    filas = d.get("filas") or d.get("lista") or [{"x": p} for p in d.get("pasos") or []]
+    filas = (d.get("filas") or d.get("lista") or d.get("lugares") or
+             [{k: v for k, v in x.items() if k != "stats"} for x in d.get("top") or []] or
+             [{"x": p} for p in d.get("pasos") or []])
     out = []
     for e in g.get("escenas") or []:
         partes = [e.get("texto", ""), e.get("en_pantalla") or "", e.get("broll") or ""]

@@ -291,6 +291,10 @@ def fotograma(guion: dict, speaker: str, item: int | None = None, revelado: bool
         return img if transparente else img.convert("RGB")
     _cabecera(img, guion, titular)
     f = guion["formato"]
+    if f in ("mapa", "top"):   # el estilo clásico los enseña como lista; el animado («impacto») tiene mapa y fichas
+        filas = guion.get("lugares") if f == "mapa" else guion.get("top")
+        guion = {**guion, "lista": [{"nombre": x.get("nombre", ""), "valor": x.get("dato", "")} for x in filas or []]}
+        f = "lista_pais"
     if f == "lista_pais":
         _lista(img, guion, item, hasta)
     elif f == "verdad_bulo":
@@ -419,16 +423,25 @@ def montar(guion: dict, lines: list[dict], audio: Path, total: float, workdir: P
         ass = render.write_ass(lines, workdir / "subs.ass", W, H, 92, 480, 140, 3, True, fuente="Anton")
     else:
         ass = render.write_ass(lines, workdir / "subs.ass", W, H, 78, 480, 140, 3, True)
+    encima = None
+    if impacto:
+        from . import presentadores
+        if presentadores.activo(guion):   # Leo y Sofi animados comentando (solo con sus voces)
+            pj, cajas_pj = presentadores.pista(guion, lines, audio, total, workdir / "presentadores")
+            encima = (pj, 0, presentadores.Y)
+            cajas.extend(cajas_pj)
     lufs = float(cfg().get("fabrica", {}).get("volumen_lufs", -14))
     out = workdir / "video.mp4"
-    bar = {"verdad_bulo": GOLD, "ultima_hora": RED, "comparacion": GOLD, "guia": PINK}.get(guion["formato"], CYAN)
+    bar = {"verdad_bulo": GOLD, "ultima_hora": RED, "comparacion": GOLD, "guia": PINK, "top": GOLD,
+           "mapa": PINK}.get(guion["formato"], CYAN)
     render.ffmpeg_compose(items, audio, ass, out, W, H, None if impacto else WAVE, total, bar_color=bar, fade=True,
-                          lufs=lufs, fondo=fondo, crf=18)
+                          lufs=lufs, fondo=fondo, crf=18, encima=encima)
     unicas = sorted({tuple(c) for c in cajas})
     out.with_suffix(".montaje.json").write_text(json.dumps({
         "primer_fotograma": planos[0]["fase"] if planos else None,
         "planos_s": [round(pl["dur"], 3) for pl in planos],
         "cajas": [list(c) for c in unicas], "segura": list(SEGURA), "fondo": "video" if clips else "grafico_movil",
+        "presentadores": encima is not None,
     }, ensure_ascii=False), encoding="utf-8")
     portada = workdir / "portada.jpg"
     # portada = un fotograma real del vídeo ya montado (gancho + etiqueta), no un gráfico aparte

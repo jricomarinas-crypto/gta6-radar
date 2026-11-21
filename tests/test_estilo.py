@@ -172,6 +172,7 @@ class Montaje(unittest.TestCase):
             self.assertTrue(portada.exists())
             m = json.loads(video.with_suffix(".montaje.json").read_text(encoding="utf-8"))
             self.assertEqual(m["primer_fotograma"], "gancho")
+            self.assertTrue(m["presentadores"])  # Leo y Sofi animados con sus voces
             avisos = calidad.avisos_viral(video, p, total)
             self.assertFalse([a for a in avisos if "zonas" in a or "primer fotograma" in a or "plano" in a], avisos)
 

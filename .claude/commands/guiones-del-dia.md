@@ -23,6 +23,10 @@ Eres el guionista y verificador de Punto de Control (lee docs/megaprompt-claude-
        `examples/guion_demo_mapa.json`) y **`top`** (fichas con #puesto, foto y barras 0-10 para coches, motos,
        helicópteros, armas…; `datos.top`, ejemplo en `examples/guion_demo_top.json`). Las barras son OPINIÓN salvo
        que el dato sea oficial: dilo así. Las posiciones del mapa son ilustrativas.
+     - Estilos dibujados (22-nov, `docs/estilos-arena-cartel.md`): variante **`duelo`** → estilo «arena» (teorías que
+       luchan; `examples/guion_demo_duelo.json`) y **`pistas`** → estilo «cartel» (3 pistas o N claves, titular por
+       sección "LÍNEA 1 / LÍNEA 2", *palabra clave* entre asteriscos; `examples/guion_demo_pistas.json`). Una sola voz
+       en todo el vídeo (leo o sofi). 35-45 s.
      - Leo y Sofi salen animados comentando cuando la voz es la suya (sintética): escribe una **conversación**
        (preguntas, reacciones con «!», algún «jaja»), no dos monólogos; el que escucha reacciona a eso.
      - **Prohibido**: «sumérgete», «en el vasto mundo de», «sin más preámbulos», «¡prepárate!», «no te lo pierdas»,

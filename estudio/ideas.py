@@ -29,6 +29,8 @@ VARIANTES = {
     "guia": ("C", "Guía breve"),
     "mapa": ("C", "Mapa de Leonida"),
     "top": ("B", "Top con fichas (coches, motos, helicópteros…)"),
+    "duelo": ("B", "Duelo de teorías (estilo arena)"),
+    "pistas": ("B", "3 pistas / N claves (estilo cartel)"),
 }
 FORMATOS = {"A": "Novedad verificada", "B": "Explicación o comparación", "C": "Descubrimiento o guía breve"}
 PLATAFORMAS = {"tiktok": "TikTok", "shorts": "YouTube Shorts"}

@@ -6,7 +6,8 @@ Esquema (lo que escribe Claude en estudio/guiones/AAAA-MM-DD/<encargo>.json):
   "id": "2026-11-18-hora-por-pais",          # libre
   "oportunidad_id": "kit-hora-por-pais",     # la idea de la que sale
   "formato": "A | B | C",                    # A novedad verificada · B explicación/comparación · C guía breve
-  "variante": "lista_pais | ultima_hora | verdad_bulo | comparacion | guia | mapa | top",
+  "variante": "lista_pais | ultima_hora | verdad_bulo | comparacion | guia | mapa | top | duelo | pistas",
+  "estilo": "opcional: impacto | arena | cartel (duelo → arena y pistas → cartel por defecto)",
   "plataformas": ["tiktok", "shorts"],
   "duracion_objetivo_s": 35,
   "ganchos": ["gancho 1", "gancho 2", "gancho 3"],   # 3 tipos distintos; ≤ 6 palabras para el texto grande
@@ -50,6 +51,8 @@ from estudio.ideas import VARIANTES
 
 ETIQUETAS = ("CONFIRMADO", "REPORTADO", "RUMOR", "OPINIÓN")
 VEREDICTOS = ("VERDAD", "BULO", "A MEDIAS", "SIN CONFIRMAR")
+ESTILOS = ("impacto", "arena", "cartel")
+ESTILO_POR_VARIANTE = {"duelo": "arena", "pistas": "cartel"}
 VOCES = {"leo": "A", "sofi": "B"}
 # de menos a más segura: la etiqueta de pantalla es la menos segura de las afirmaciones de hechos
 ORDEN_ETIQUETA = ["RUMOR", "REPORTADO", "CONFIRMADO"]
@@ -171,7 +174,13 @@ def validar(g: dict) -> tuple[dict, list[str]]:
                     errores.append(f"top: «{it.get('nombre', '')}» tiene una barra con valor fuera de 0-10")
             if len(it.get("stats") or []) > 3:
                 avisos.append(f"top: «{it.get('nombre', '')}» tiene más de 3 barras; solo se ven 3")
-    n_items = len(d.get("lista") or d.get("filas") or d.get("pasos") or d.get("lugares") or d.get("top") or [])
+    if var == "duelo" and not 2 <= len(d.get("teorias") or []) <= 8:
+        errores.append("duelo necesita entre 2 y 8 teorías en datos.teorias")
+    if var == "pistas" and not 1 <= len(d.get("pistas") or []) <= 5:
+        errores.append("pistas necesita entre 1 y 5 pistas en datos.pistas")
+    if g.get("estilo") and g["estilo"] not in ESTILOS:
+        errores.append(f"«estilo» debe ser uno de: {', '.join(ESTILOS)}")
+    n_items = len(d.get("teorias") or d.get("pistas") or d.get("lista") or d.get("filas") or d.get("pasos") or d.get("lugares") or d.get("top") or [])
     for e in escenas:
         if "item" in e and not (isinstance(e["item"], int) and 0 <= e["item"] < n_items):
             e.pop("item")
@@ -246,6 +255,8 @@ def plano(g: dict) -> dict:
         "formato": g["variante"], "titulo": g.get("titulo") or g["ganchos"][0],
         "gancho": g["ganchos"][g["gancho_elegido"]], "etiqueta": etiqueta_pantalla(g),
         "fuente": g.get("fuente") or "", "fuentes": fuentes(g), **d,
-        "lineas": [{"habla": VOCES[e["voz"]], "texto": e["texto"], "item": e.get("item"), "revela": e.get("revela", False),
+        "estilo": g.get("estilo") or ESTILO_POR_VARIANTE.get(g["variante"]),
+        "lineas": [{"habla": VOCES[e["voz"]], "texto": e["texto"].replace("*", ""), "texto_marcado": e["texto"],
+                    "item": e.get("item"), "revela": e.get("revela", False), "visual": e.get("visual"),
                     "en_pantalla": e.get("en_pantalla")} for e in g["escenas"]],
     }

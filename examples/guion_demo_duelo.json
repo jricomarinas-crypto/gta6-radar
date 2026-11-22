@@ -1,0 +1,33 @@
+{
+  "id": "demo-duelo-teorias",
+  "oportunidad_id": "demo",
+  "variante": "duelo",
+  "plataformas": ["tiktok", "shorts"],
+  "duracion_objetivo_s": 38,
+  "ganchos": ["DEMO: duelo de teorías", "Cien teorías, una ganadora", "¿Cuál sobrevive?"],
+  "gancho_elegido": 0,
+  "escenas": [
+    {"voz": "leo", "texto": "Aquí entierro las filtraciones falsas de GTA 6. ¿Cuál sobrevive?", "visual": "cementerio"},
+    {"voz": "leo", "texto": "Junté cien teorías de la comunidad, una tras otra.", "visual": "multiplica"},
+    {"voz": "leo", "texto": "Y las puse a luchar entre ellas. Solo queda una.", "visual": "formato",
+     "afirmaciones": [{"texto": "Duelo de ejemplo para la demo", "etiqueta": "OPINIÓN",
+                       "fuente": "https://www.rockstargames.com/VI", "fecha": "2026-11-22"}]},
+    {"voz": "leo", "texto": "Ronda uno: ¿una ciudad o varias? Gana la que tiene pruebas.", "item": 0},
+    {"voz": "leo", "texto": "Ronda dos: ¿perros en el juego, o solo un rumor? El rumor cae.", "item": 1},
+    {"voz": "leo", "texto": "Ronda tres: la teoría del mapa que crece. Sin fuente, fuera.", "item": 2},
+    {"voz": "leo", "texto": "¡Y la ganadora tiene corona! La que venía con pruebas.", "visual": "ganador"},
+    {"voz": "leo", "texto": "¿Qué teoría entierro la próxima vez? Escribe Leonida en comentarios.", "visual": "cta"}
+  ],
+  "cierre": "¿Qué teoría entierro la próxima vez?",
+  "titulos": {"tiktok": "Demo del estilo arena", "shorts": "GTA 6: demo del estilo arena"},
+  "descripcion": "Vídeo de demostración del estilo arena (datos de ejemplo).",
+  "hashtags": ["#GTA6", "#demo"],
+  "aviso_spoilers": false,
+  "fuente": "Demo",
+  "datos": {"cta_palabra": "Leonida", "teorias": [
+    {"nombre": "Leonida tiene varias ciudades", "estado": "CONFIRMADO", "prueba": "Lo enseña la web oficial"},
+    {"nombre": "Solo existe Vice City", "estado": "FAKE", "prueba": "Sin ninguna prueba"},
+    {"nombre": "No hay animales", "estado": "RUMOR", "prueba": "Lo dijo un foro"},
+    {"nombre": "El mapa crecerá con los años", "estado": "RUMOR", "prueba": "Sin fuente"}
+  ]}
+}

@@ -1,0 +1,117 @@
+{
+  "id": "demo-tres-pistas",
+  "oportunidad_id": "demo",
+  "variante": "pistas",
+  "plataformas": [
+    "tiktok",
+    "shorts"
+  ],
+  "duracion_objetivo_s": 40,
+  "ganchos": [
+    "DEMO: 3 pistas",
+    "Rockstar no habla",
+    "¿Rumor o verdad?"
+  ],
+  "gancho_elegido": 0,
+  "escenas": [
+    {
+      "voz": "sofi",
+      "texto": "Rockstar casi nunca confirma nada. ¿Cómo sabes si un rumor es *falso*?",
+      "en_pantalla": "ROCKSTAR / NO HABLA"
+    },
+    {
+      "voz": "sofi",
+      "texto": "Y así acabamos creyendo cualquier rumor *a ciegas*.",
+      "en_pantalla": "RUMORES / A CIEGAS"
+    },
+    {
+      "voz": "sofi",
+      "texto": "Pero se arregla con *tres pistas* muy rápidas.",
+      "afirmaciones": [
+        {
+          "texto": "Consejos de ejemplo para la demo",
+          "etiqueta": "OPINIÓN",
+          "fuente": "https://www.rockstargames.com/newswire",
+          "fecha": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "voz": "sofi",
+      "texto": "Pista uno: busca la fuente. Si no hay *enlace* ni nombre, desconfía.",
+      "item": 0,
+      "en_pantalla": "BUSCA LA / FUENTE"
+    },
+    {
+      "voz": "sofi",
+      "texto": "Pista dos: mira la *fecha*. Muchos rumores tienen años y vuelven cada mes.",
+      "item": 1,
+      "en_pantalla": "MIRA LA / FECHA"
+    },
+    {
+      "voz": "sofi",
+      "texto": "Pista tres: compara con la web *oficial* de Rockstar y su Newswire.",
+      "item": 2,
+      "en_pantalla": "COMPARA CON / LO OFICIAL"
+    },
+    {
+      "voz": "sofi",
+      "texto": "Y ya no lees rumores a ciegas: lo haces *con pruebas*."
+    },
+    {
+      "voz": "sofi",
+      "texto": "Guárdate el vídeo. ¿Qué rumor reviso mañana?"
+    }
+  ],
+  "cierre": "¿Qué rumor reviso mañana?",
+  "titulos": {
+    "tiktok": "Demo del estilo cartel",
+    "shorts": "GTA 6: demo del estilo cartel"
+  },
+  "descripcion": "Vídeo de demostración del estilo cartel (datos de ejemplo).",
+  "hashtags": [
+    "#GTA6",
+    "#demo"
+  ],
+  "aviso_spoilers": false,
+  "fuente": "Demo",
+  "datos": {
+    "remate": "OJO AQUÍ",
+    "antes": "A ciegas",
+    "despues": "Con pruebas",
+    "pistas": [
+      {
+        "nombre": "Busca la fuente",
+        "detalle": "gta 6 filtración fuente",
+        "estado": "SIN FUENTE",
+        "widget": "buscador",
+        "filas": [
+          "Foro anónimo · sin enlace",
+          "Captura recortada",
+          "Cuenta creada ayer"
+        ]
+      },
+      {
+        "nombre": "Mira la fecha",
+        "estado": "VIEJO",
+        "widget": "linea",
+        "filas": [
+          "2022 · filtración",
+          "2023 · tráiler 1",
+          "2025 · tráiler 2",
+          "2026 · lanzamiento"
+        ]
+      },
+      {
+        "nombre": "Compara con lo oficial",
+        "estado": "CONFIRMADO",
+        "widget": "lista",
+        "filas": [
+          "Web de Rockstar",
+          "Newswire oficial",
+          "Tienda de PlayStation"
+        ]
+      }
+    ]
+  }
+}

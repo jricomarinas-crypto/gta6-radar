@@ -310,3 +310,9 @@ corte 2 (historias y prioridad explicable).
   Más gameplay propio etiquetado en `assets/gameplay/` lo arregla.
 - El mapa NO es el del juego: contorno de Florida dibujado y posiciones aproximadas (se dice en pantalla).
 
+## Sesión 22-nov-2026 — estilos «arena» y «cartel»
+- HECHO: `fabrica/kit_corto.py` (subtítulos palabra a palabra, Leo y Sofi en pixel art, efectos y música
+  sintetizados, codificación sin guardar fotogramas), `fabrica/arena.py` y `fabrica/cartel.py`; variantes `duelo` y
+  `pistas`; el guion puede forzar `"estilo"`. 83 pruebas OK. Detalle en `docs/estilos-arena-cartel.md`.
+- Limitaciones: los guiones demo son de ejemplo (no publicar); arena sale a -15,3 LUFS (dentro del margen de ±2).
+

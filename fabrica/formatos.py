@@ -387,6 +387,9 @@ def montar(guion: dict, lines: list[dict], audio: Path, total: float, workdir: P
     clips: vídeos de fondo (uno por línea). Sin clips → fondo gráfico con zoom lento.
     Deja junto al vídeo <vídeo>.montaje.json (fases, duración de cada plano y cajas de texto) para calidad.py."""
     workdir.mkdir(parents=True, exist_ok=True)
+    if guion.get("estilo") in ("arena", "cartel"):   # estilos dibujados fotograma a fotograma (fondo propio)
+        from importlib import import_module
+        return import_module(f"fabrica.{guion['estilo']}").montar(guion, lines, audio, workdir)
     planos = _planos(guion, lines, total)
     cache, items, cajas = {}, [], []
     impacto = estilo() == "impacto"

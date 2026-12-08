@@ -180,7 +180,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/estado-datos":
                 from radar.config import env
                 from radar.llm import modo
-                return self._json({"conexiones": [
+                from . import actualizar
+                act = actualizar.estado()
+                return self._json({"radar_local": act, "conexiones": [
+                    {"nombre": "Datos del Radar en este Mac", "ok": bool(act["ultima"]) and not act["error"],
+                     "como": act["error"] or (f"actualizados {act['ultima'][:16].replace('T', ' ')} UTC; se bajan solos cada hora"
+                                              if act["ultima"] else "bajando…")},
                     {"nombre": "YouTube (lectura)", "ok": bool(env("YOUTUBE_API_KEY")), "como": "YOUTUBE_API_KEY en .env o GitHub Secrets"},
                     {"nombre": "Vídeo de fondo (Pexels o Pixabay)", "ok": bool(env("PEXELS_API_KEY") or env("PIXABAY_API_KEY")),
                      "como": "python tools/guardar_clave.py PIXABAY_API_KEY"},
@@ -343,6 +348,8 @@ def main():
         raise SystemExit(f"El puerto {puerto} está ocupado. Cierra lo que lo usa (p. ej. otro «python -m http.server») "
                          f"o usa: python -m estudio --puerto 8090")
     cola.arrancar_hilo()
+    from . import actualizar
+    actualizar.arrancar_hilo()   # baja los datos del Radar (rama «data») al arrancar y cada hora
     print(f"🎬 Estudio en http://localhost:{puerto}  (Ctrl+C para cerrar)")
     try:
         srv.serve_forever()

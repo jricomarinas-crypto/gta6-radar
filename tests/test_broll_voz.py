@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from tests.test_corte1 import RAIZ, DEMO, nueva_pieza, poner_guion, voz_simulada  # prepara PATH y carpeta temporal
@@ -53,12 +54,13 @@ class FondoYVoz(unittest.TestCase):
     def test_2_sin_clips_usa_fondo_grafico_y_lo_explica(self):
         vacia = RAIZ / "vacia"
         vacia.mkdir(exist_ok=True)
-        antes = broll.CARPETA, broll.CACHE
-        broll.CARPETA, broll.CACHE = vacia, vacia / "_pexels"
-        try:
-            clips, motivo = broll.elegir(3, "x")
+        antes = broll.CARPETA, broll.CACHE, broll.CACHE_PIXABAY
+        broll.CARPETA, broll.CACHE, broll.CACHE_PIXABAY = vacia, vacia / "_pexels", vacia / "_pixabay"
+        try:   # sin claves de Pexels ni Pixabay (aunque tu .env las tenga)
+            with mock.patch.object(broll, "env", lambda *_a, **_k: None):
+                clips, motivo = broll.elegir(3, "x")
         finally:
-            broll.CARPETA, broll.CACHE = antes
+            broll.CARPETA, broll.CACHE, broll.CACHE_PIXABAY = antes
         self.assertEqual(clips, [])
         self.assertIn("fondo gráfico", motivo)
 

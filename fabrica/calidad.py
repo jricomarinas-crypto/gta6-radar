@@ -15,7 +15,7 @@ from pathlib import Path
 
 from radar.config import cfg
 
-ETIQUETAS = ("CONFIRMADO", "REPORTADO", "RUMOR", "OPINIÓN")
+ETIQUETAS = ("CONFIRMADO", "REPORTADO", "ESTIMACIÓN", "RUMOR", "OPINIÓN")
 
 
 def medir(video: Path) -> dict:
@@ -48,7 +48,7 @@ def revisar(video: Path, guion: dict, plataforma: str) -> dict:
     if not (guion.get("gancho") or "").strip():
         fallos.append("sin gancho en el primer segundo")
     if (guion.get("etiqueta") or "").upper() not in ETIQUETAS:
-        fallos.append("sin etiqueta CONFIRMADO/REPORTADO/RUMOR/OPINIÓN")
+        fallos.append("sin etiqueta CONFIRMADO/REPORTADO/ESTIMACIÓN/RUMOR/OPINIÓN")
     if not any(str(f.get("url", "")).startswith("http") for f in guion.get("fuentes", [])):
         fallos.append("sin fuente con enlace")
     if guion.get("etiqueta", "").upper() == "RUMOR" and not any("rumor" in ln["texto"].lower() for ln in guion["lineas"]):

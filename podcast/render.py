@@ -13,7 +13,7 @@ from radar.config import ROOT, cfg
 FONTS = ROOT / "assets" / "fonts"
 F_BLACK, F_XBOLD = FONTS / "InterDisplay-Black.otf", FONTS / "InterDisplay-ExtraBold.otf"
 F_BOLD, F_SEMI, F_MED, F_REG = (FONTS / f"Inter-{w}.otf" for w in ("Bold", "SemiBold", "Medium", "Regular"))
-STATUS = {"CONFIRMADO": "#22C55E", "REPORTADO": "#3B82F6", "RUMOR": "#F59E0B", "OPINIÓN": "#A1A1AA", "HOY": "#FF3D8B"}
+STATUS = {"CONFIRMADO": "#22C55E", "REPORTADO": "#3B82F6", "ESTIMACIÓN": "#8B5CF6", "RUMOR": "#F59E0B", "OPINIÓN": "#A1A1AA", "HOY": "#FF3D8B"}
 PINK, CYAN, GOLD = "#FF3D8B", "#19D3DA", "#FFD23F"
 
 

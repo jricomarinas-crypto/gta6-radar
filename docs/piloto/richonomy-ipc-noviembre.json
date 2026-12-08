@@ -1,0 +1,115 @@
+{
+  "id": "2026-12-08-ipc-noviembre",
+  "oportunidad_id": "mano-prueba-richonomy",
+  "formato": "A",
+  "variante": "ultima_hora",
+  "plataformas": [
+    "tiktok",
+    "shorts"
+  ],
+  "duracion_objetivo_s": 35,
+  "ganchos": [
+    "La inflación baja al 4,1 %",
+    "¿Tus ahorros ganan o pierden?",
+    "Lo que no te cuenta tu banco"
+  ],
+  "gancho_elegido": 0,
+  "escenas": [
+    {
+      "voz": "leo",
+      "texto": "La inflación en España baja al 4,1 por ciento.",
+      "en_pantalla": "IPC: 4,1 %",
+      "afirmaciones": [
+        {
+          "texto": "El indicador adelantado del IPC sitúa la tasa anual de noviembre en el 4,1 %",
+          "etiqueta": "CONFIRMADO",
+          "fuente": "https://www.ine.es/dyngs/Prensa/adIPC1126.pdf",
+          "fecha": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "voz": "sofi",
+      "texto": "¿Buena noticia para tu bolsillo? Depende de una cosa."
+    },
+    {
+      "voz": "leo",
+      "texto": "En octubre estaba en el 4,9. Baja ocho décimas.",
+      "en_pantalla": "Octubre: 4,9 %",
+      "afirmaciones": [
+        {
+          "texto": "En octubre la tasa anual del IPC fue del 4,9 %",
+          "etiqueta": "CONFIRMADO",
+          "fuente": "https://www.ine.es/dyngs/Prensa/adIPC1126.pdf",
+          "fecha": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "voz": "sofi",
+      "texto": "Sobre todo porque bajan los carburantes.",
+      "afirmaciones": [
+        {
+          "texto": "El descenso se debe principalmente a los combustibles y lubricantes",
+          "etiqueta": "CONFIRMADO",
+          "fuente": "https://www.ine.es/dyngs/Prensa/adIPC1126.pdf",
+          "fecha": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "voz": "leo",
+      "texto": "Pero ojo: los precios siguen subiendo, solo que más despacio."
+    },
+    {
+      "voz": "sofi",
+      "texto": "Lo que hace un año costaba 100 euros, hoy cuesta unos 104.",
+      "en_pantalla": "100 € → 104 €",
+      "afirmaciones": [
+        {
+          "texto": "Cálculo propio: con una subida anual del 4,1 %, 100 € pasan a unos 104 €",
+          "etiqueta": "ESTIMACIÓN",
+          "fuente": "https://www.ine.es/dyngs/Prensa/adIPC1126.pdf",
+          "fecha": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "voz": "leo",
+      "texto": "Si tu dinero rinde menos que eso, pierde poder de compra."
+    },
+    {
+      "voz": "sofi",
+      "texto": "Es un dato adelantado: el INE publicará el definitivo."
+    },
+    {
+      "voz": "leo",
+      "texto": "¿Notas en tu compra que los precios suben más despacio?"
+    }
+  ],
+  "cierre": "¿Notas en tu compra que los precios suben más despacio?",
+  "titulos": {
+    "tiktok": "La inflación baja al 4,1 %: qué significa para tus ahorros",
+    "shorts": "La inflación baja al 4,1 %: ¿y tus ahorros?"
+  },
+  "descripcion": "Dato adelantado del IPC de noviembre de 2026 (INE). Contenido educativo, no es asesoramiento financiero.",
+  "hashtags": [
+    "#inflacion",
+    "#IPC",
+    "#finanzaspersonales",
+    "#ahorro"
+  ],
+  "aviso_spoilers": false,
+  "fuente": "INE",
+  "fuentes": [
+    {
+      "titulo": "INE · Indicador adelantado del IPC, noviembre 2026",
+      "url": "https://www.ine.es/dyngs/Prensa/adIPC1126.pdf"
+    }
+  ],
+  "datos": {
+    "titular": "La inflación baja al 4,1 %",
+    "detalle": "Dato adelantado del INE · noviembre 2026",
+    "hora": "27 nov 2026"
+  }
+}

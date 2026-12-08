@@ -340,3 +340,11 @@ Rico (8-dic): orden Richonomy → Iberia Vibes → educación/infantil → cuent
   de muestra de Richonomy (IPC nov-2026 del INE) sin pasar por aprobaciones.
 - Falta: Radar por canal y Radar de nichos; estilos pizarra/sereno/documental/cuento; personajes propios por canal;
   vídeo de fondo de economía (sin PEXELS_API_KEY sale fondo gráfico).
+
+## Fases 1, 2 y piloto — HECHO Y PROBADO (8-dic-2026, «hazlo todo y súbelo»)
+- Fase 1: `fabrica/cumplimiento.py` (riesgo por canal, frases prohibidas, consejos financieros, cifras con fuente en
+  riesgo alto, `ai_disclosure` por vídeo, variedad), confirmación de etiqueta de IA y revisión reforzada al aprobar,
+  etiqueta ESTIMACIÓN, 11 plantillas en `nichos/_plantillas/`.
+- Fase 2: `estudio/director.py` + `Inicio › Hoy`: plan del día con puntuación desglosada, descartadas, semana.
+- Piloto: `docs/piloto/PILOTO.md` (plan con 4 canales y 2 shorts de muestra: Richonomy IPC y Gemínidas).
+- 99 pruebas en verde; pyflakes; episodio demo de GTA OK.

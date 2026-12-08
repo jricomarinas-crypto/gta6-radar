@@ -9,7 +9,7 @@ activo: true           # activado el 8-dic-2026 («hazlo todo»), nombre del can
 prioridad: 2
 
 canal:
-  nombre: "EDUCACIÓN (nombre pendiente)"
+  nombre: "EDUCACIÓN"   # nombre definitivo del canal: pendiente de Rico
   idioma: "es-ES"
   zona_horaria: "Europe/Madrid"
 

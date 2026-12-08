@@ -2,3 +2,6 @@
 id: glorieta
 activo: false
 canal: {nombre: "GLORIETA (pendiente)"}
+
+# Color e icono del canal en el Estudio (cabecera, selector y tarjetas)
+marca: {color: "#94A3B8", icono: "○"}

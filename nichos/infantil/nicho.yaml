@@ -28,3 +28,6 @@ fabrica:
   presentadores: "no"
   material_oficial: false
   usar_gameplay: false
+
+# Color e icono del canal en el Estudio (cabecera, selector y tarjetas)
+marca: {color: "#FBBF24", icono: "☺"}

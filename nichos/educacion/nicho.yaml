@@ -40,3 +40,7 @@ agenda:
     esfuerzo: bajo
     desde: "2026-12-01"
     hasta: "2026-12-15"
+
+# Color e icono del canal en el Estudio (cabecera, selector y tarjetas)
+marca: {color: "#8B5CF6", icono: "✎"}
+autonomia: borrador   # Rico, 8-dic: «quiero vídeos ya» → el Estudio prepara guion y muestra; él aprueba

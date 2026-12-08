@@ -272,3 +272,8 @@ streams:
   clip_max_segundos: 40           # tramo máximo del clip en una pieza P1
   modelo_whisper: "small"         # transcripción local (faster-whisper)
   palabras_spoiler: ["final", "ending", "spoiler", "muere", "muerte de", "créditos", "última misión", "epílogo"]
+
+# Color e icono del canal en el Estudio (cabecera, selector y tarjetas)
+marca: {color: "#FF3D8B", icono: "◎"}
+
+autonomia: borrador   # Rico, 8-dic: «quiero vídeos ya»

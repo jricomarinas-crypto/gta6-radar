@@ -75,8 +75,10 @@ def nichos() -> list[dict]:
     out = []
     for d in sorted(p for p in NICHOS_DIR.iterdir() if (p / "nicho.yaml").exists()) if NICHOS_DIR.exists() else []:
         n = _leer_yaml(d / "nicho.yaml")
+        marca = n.get("marca") or {}
         out.append({"id": n.get("id", d.name), "nombre": (n.get("canal") or {}).get("nombre", d.name),
-                    "activo": bool(n.get("activo", False)), "prioridad": n.get("prioridad")})
+                    "activo": bool(n.get("activo", False)), "prioridad": n.get("prioridad"),
+                    "color": marca.get("color", "#A1A1AA"), "icono": marca.get("icono", "•")})
     # primero los activos, luego por prioridad (1, 2, 3…); «mantenimiento» (GTA) va delante de los números
     return sorted(out, key=lambda n: (not n["activo"], n["prioridad"] if isinstance(n["prioridad"], int)
                                       else (0 if n["prioridad"] else 99), n["id"]))

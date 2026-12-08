@@ -1,0 +1,10 @@
+# NICHO «musica» — canciones hechas con Suno (plan de pago, licencia comercial revisada), siempre etiquetadas como IA.
+# Flujo manual: la canción se genera en Suno y se deja en assets/musica/; el Estudio monta el visual y los textos.
+id: musica
+plantilla: musica
+activo: true            # Rico, 8-dic-2026
+prioridad: 6
+canal: {nombre: "MÚSICA", etiqueta: "MÚSICA IA"}
+marca: {color: "#F472B6", icono: "♫"}
+fabrica: {carpeta_base: "~/Movies/Musica"}
+autonomia: borrador

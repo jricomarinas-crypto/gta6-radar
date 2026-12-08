@@ -1,0 +1,9 @@
+# NICHO «tema_libre» — shorts de cualquier tema suelto (curiosidades, tecnología, deporte…), con fuente y fecha.
+id: tema_libre
+plantilla: tema_libre
+activo: true            # Rico, 8-dic-2026
+prioridad: 5
+canal: {nombre: "TEMA LIBRE", etiqueta: "SABÍAS QUE"}
+marca: {color: "#22D3EE", icono: "✦"}
+fabrica: {carpeta_base: "~/Movies/Tema libre"}
+autonomia: borrador

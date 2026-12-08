@@ -154,6 +154,7 @@ def plan_del_dia(con=None, hoy: date | None = None, n: int = 5, guardar: bool = 
             ult = (hechas.get(ch["id"]) or [("", None)])[0][1]
             dias = (hoy - _fecha(ult)).days if _fecha(ult) else None
             canales.append({"id": ch["id"], "nombre": ch["nombre"], "riesgo": cumplimiento.nivel_riesgo(c),
+                            "color": ch["color"], "icono": ch["icono"],
                             "modo": MODOS.get(c.get("autonomia", "sugerir"), "Solo sugerir"),
                             "ultima_pieza": (ult or "")[:10] or None, "dias_sin_pieza": dias,
                             "cadencia": (c.get("cadencia") or {}).get("shorts_por_semana")})

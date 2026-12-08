@@ -19,7 +19,7 @@ async function pintarSelectorNicho() {
   sel.id = 'selector-nicho'; sel.className = 'selector-nicho'; sel.setAttribute('aria-label', 'Canal');
   for (const n of d.nichos) {
     const o = document.createElement('option');
-    o.value = n.id; o.textContent = n.nombre + (n.activo ? '' : ' · pronto');
+    o.value = n.id; o.textContent = `${n.icono} ${n.nombre}` + (n.activo ? '' : ' · pronto');
     o.disabled = !n.activo && n.id !== d.actual; o.selected = n.id === d.actual;
     sel.append(o);
   }
@@ -30,6 +30,13 @@ async function pintarSelectorNicho() {
   const cab = document.querySelector('.main header .spacer');
   if (cab) cab.before(sel);
   const actual = d.nichos.find(n => n.id === d.actual);
+  window.PC_CANALES = Object.fromEntries(d.nichos.map(n => [n.id, n]));
+  if (actual) {   // cada canal con su color: cabecera, selector, menú activo y tarjetas
+    document.documentElement.style.setProperty('--canal', actual.color);
+    document.body.dataset.canal = actual.id;
+    sel.style.borderColor = actual.color;
+    const marca = document.querySelector('.marca-nombre'); if (marca) marca.style.color = actual.color;
+  }
   const marca = document.querySelector('.marca-nombre');
   if (actual && marca && d.actual !== 'gta') {
     marca.textContent = actual.nombre;

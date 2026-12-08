@@ -184,3 +184,16 @@ kbd{border:1px solid #3a4252;border-bottom-width:2px;border-radius:4px;padding:0
 .desglose-barra .pos{display:block;height:100%;background:#2BD67B}
 .desglose-barra .neg{display:block;height:100%;background:#FF5A5F}
 @media (max-width:600px){.desglose-fila{grid-template-columns:120px 1fr 40px}}
+
+/* Color del canal elegido (nichos/<id>/nicho.yaml → marca.color) */
+:root{--canal:#FF3D8B}
+body[data-canal] .main header{border-bottom:3px solid var(--canal)}
+body[data-canal] .selector-nicho{border-width:2px}
+body[data-canal] #nav-menu a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--canal)}
+body[data-canal] .card > h2:first-child{border-left:4px solid var(--canal);padding-left:10px}
+.chip-canal{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#0b0b0f}
+.canales-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0 14px}
+.canal-tarjeta{border:1px solid var(--border2);border-top:4px solid var(--c);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.canal-tarjeta .ico{font-size:22px;color:var(--c)}
+.canal-tarjeta .nom{font-weight:800;margin:2px 0}
+.plan-idea{border-left:5px solid var(--c, var(--border2))}

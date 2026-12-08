@@ -12,11 +12,13 @@ async function pintarPlanDia() {
     el('span', {class: 'am', text: d.nombres[k] || k}),
     el('span', {class: 'desglose-barra'}, el('span', {class: v < 0 ? 'neg' : 'pos', style: `width:${Math.min(100, Math.abs(v) * 4)}%`})),
     el('span', {class: 'am', text: (v > 0 ? '+' : '') + v}));
+  const canal = id => d.canales.find(c => c.id === id) || {nombre: id, color: '#A1A1AA', icono: '•'};
+  const chip = (c, txt) => el('span', {class: 'chip-canal', style: `background:${c.color}`, text: `${c.icono} ${txt || c.nombre}`});
   const tarjeta = (i, k) => {
     const fu = i.fuente || {};
-    return el('div', {class: 'fab-idea plan-idea'},
+    return el('div', {class: 'fab-idea plan-idea', style: `--c:${canal(i.nicho).color}`},
       el('div', {class: 'badges'},
-        el('span', {class: 'b s-info', text: `${k + 1}. ${(d.canales.find(c => c.id === i.nicho) || {}).nombre || i.nicho}`}),
+        chip(canal(i.nicho), `${k + 1}. ${canal(i.nicho).nombre}`),
         el('span', {class: 'b ' + (i.puntuacion >= 75 ? 's-good' : 's-warn'), text: `${i.puntuacion} / 100`}),
         el('span', {class: 'b ' + (i.riesgo === 'alto' ? 's-bad' : 's-info'), text: `riesgo ${i.riesgo}`}),
         i.en_estudio ? el('span', {class: 'b s-good', text: `Ya en el Estudio · pieza ${i.en_estudio}`}) : null),
@@ -43,8 +45,10 @@ async function pintarPlanDia() {
     el('h2', {text: `Plan del día · ${d.fecha}`}),
     el('p', {class: 'am', text: 'El Director de contenido elige entre todos los canales activos. Tú apruebas; nada se publica sin ti.'}),
     ...d.alertas.map(a => el('div', {class: 'aviso-calidad', text: '⚠ ' + a})),
-    el('div', {class: 'plan-canales'}, ...d.canales.map(c => el('span', {class: 'pill',
-      text: `${c.nombre} · ${c.modo} · ${c.dias_sin_pieza == null ? 'sin piezas aún' : c.dias_sin_pieza + ' días sin pieza'}`}))),
+    el('div', {class: 'canales-grid'}, ...d.canales.map(c => el('div', {class: 'canal-tarjeta', style: `--c:${c.color}`},
+      el('div', {class: 'ico', text: c.icono}), el('div', {class: 'nom', text: c.nombre}),
+      el('div', {class: 'am', text: c.modo}), el('div', {class: 'am', text: `riesgo ${c.riesgo}`}),
+      el('div', {class: 'am', text: c.dias_sin_pieza == null ? 'sin piezas aún' : `${c.dias_sin_pieza} días sin pieza`})))),
     ...(d.ideas.length ? d.ideas.map(tarjeta) : [el('div', {class: 'empty', text: 'Hoy no hay ideas con fuente y fecha. Añade actualidad a la agenda de un canal.'})]),
     el('details', {}, el('summary', {text: `Plan de la semana`}),
       ...d.semana.map(x => el('div', {class: 'am', text: `${x.fecha}: ${x.canales.join(' · ') || '—'}`}))),

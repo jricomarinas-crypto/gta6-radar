@@ -4,3 +4,6 @@ plantilla: humor       # hereda nichos/_plantillas/humor.yaml; lo de esta ficha 
 activo: false
 canal: {nombre: "VIRALES (plantilla)"}
 fabrica: {carpeta_base: "~/Movies/Virales", presentadores: "no", material_oficial: false, usar_gameplay: false}
+
+# Color e icono del canal en el Estudio (cabecera, selector y tarjetas)
+marca: {color: "#FB923C", icono: "⚡"}

@@ -325,3 +325,18 @@ Estado al empezar: `main` limpia, 13 commits sin subir, pyflakes sin errores, 83
 |---|---|---|
 | 1 | ¿Orden economía → educación → Extremadura → infantil, con GTA en mantenimiento? | **Sí** (26-nov) |
 | 2 | Nombre de cada canal | Economía: **Richonomy** · Extremadura: **Iberia Vibes** · Educación: pendiente · Infantil: pendiente (26-nov). Falta: si existen en YouTube y si hay Gmail por marca |
+
+## F0 multicanal — HECHO Y PROBADO (8-dic-2026, rama `claude/project-thread-kahv56`, sin push)
+Rico (8-dic): orden Richonomy → Iberia Vibes → educación/infantil → cuentos; quiere además un Radar de nichos
+(qué temas de Shorts funcionan) que proponga shorts de calidad. «Glorieta» sigue sin definir.
+- `config.yaml` = lo común; cada canal en `nichos/<id>/nicho.yaml` (gta, economia, educacion, extremadura, infantil,
+  virales y glorieta apagados). `radar/config.py`: `cfg(nicho)`, `usar_nicho()`, `PC_NICHO`. GTA da lo mismo que antes.
+- Estudio: selector de canal en la cabecera; cada pieza guarda su `nicho` y se fabrica/exporta con la marca, voces,
+  formatos, textos, aviso legal y carpeta de su canal (Richonomy → `~/Movies/Richonomy`). Gameplay y material de
+  Rockstar solo en GTA. Fuera de GTA aún no hay Radar: ideas a mano.
+- Richonomy activo: formatos ultima_hora, verdad_bulo, top, guia; estilo impacto (pizarra pendiente); aviso
+  «Contenido educativo. No es asesoramiento financiero.» en pantalla (3 s al principio y al final) y en los textos.
+- Probado: 90 pruebas en verde, pyflakes, episodio demo de GTA, Estudio aislado en el navegador y un short técnico
+  de muestra de Richonomy (IPC nov-2026 del INE) sin pasar por aprobaciones.
+- Falta: Radar por canal y Radar de nichos; estilos pizarra/sereno/documental/cuento; personajes propios por canal;
+  vídeo de fondo de economía (sin PEXELS_API_KEY sale fondo gráfico).

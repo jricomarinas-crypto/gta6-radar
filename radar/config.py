@@ -87,7 +87,10 @@ def _cfg(nicho: str) -> dict:
     ruta = NICHOS_DIR / nicho / "nicho.yaml"
     if not ruta.exists():
         raise SystemExit(f"No existe el canal «{nicho}» (falta {ruta.relative_to(ROOT)}).")
-    capas = [_leer_yaml(ROOT / "config.yaml"), _leer_yaml(NICHOS_DIR / "_base.yaml"), _leer_yaml(ruta)]
+    propio = _leer_yaml(ruta)
+    # una ficha puede heredar de una plantilla de tema (nichos/_plantillas/<plantilla>.yaml): lo de la ficha manda
+    plantilla = _leer_yaml(NICHOS_DIR / "_plantillas" / f"{propio['plantilla']}.yaml") if propio.get("plantilla") else {}
+    capas = [_leer_yaml(ROOT / "config.yaml"), _leer_yaml(NICHOS_DIR / "_base.yaml"), plantilla, propio]
     out: dict = {}
     for c in capas:
         out = _fusionar(out, c)
@@ -96,7 +99,7 @@ def _cfg(nicho: str) -> dict:
 
 
 def cfg(nicho: str | None = None) -> dict:
-    """Configuración por capas: config.yaml (común) → nichos/_base.yaml → nichos/<nicho>/nicho.yaml.
+    """Configuración por capas: config.yaml (común) → nichos/_base.yaml → plantilla del tema → nichos/<nicho>/nicho.yaml.
     Sin nicho se usa nicho_activo() (por defecto «gta», que da lo mismo que el antiguo config.yaml)."""
     return _cfg(nicho_activo(nicho))
 

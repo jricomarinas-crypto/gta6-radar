@@ -57,11 +57,20 @@ def _creditos_txt(op: dict) -> str:
 
 
 def _ia_paso(op: dict, plataforma: str) -> str:
+    from .cumplimiento import AI_DISCLOSURE, ai_disclosure
+    tipo = op.get("ai_disclosure") or ai_disclosure(op)
+    if tipo not in ("ninguno", "voz_sintetica"):
+        return f"- Etiqueta de IA ({tipo}): {AI_DISCLOSURE[tipo]}"
     if op.get("voz") == "propia":
         return ("- La voz es tuya y el vídeo de fondo es real: no hace falta la etiqueta de IA salvo que uses "
                 "algo generado con IA (revísalo).")
     return ("- Activa «Contenido generado por IA» (voces sintéticas)." if plataforma == "tiktok"
             else "- Marca «Contenido alterado o sintético» en YouTube Studio.")
+
+
+def _ai(op: dict) -> str:
+    from .cumplimiento import ai_disclosure
+    return ai_disclosure(op)
 
 
 class ExportacionFallida(RuntimeError):
@@ -165,6 +174,7 @@ def exportar(con, tid: str) -> dict:
                 "archivos": hashes, "fuentes": fuentes(g),
                 "voz": op.get("voz", "sintetica"), "fondo": op.get("fondo_usado", op.get("fondo", "grafico")),
                 "materiales": op.get("creditos", []),
+                "ai_disclosure": op.get("ai_disclosure") or _ai(op), "canal": cfg().get("nicho"),
                 "aprobaciones": {k: {"version": a["version_n"], "guion_hash": a["guion_hash"], "fecha": a["creada_en"]}
                                  for k, a in ap.items()},
                 "publicado": False,

@@ -5,6 +5,7 @@
 # ============================================================
 
 id: infantil
+plantilla: infantil       # hereda nichos/_plantillas/infantil.yaml; lo de esta ficha manda
 activo: false
 prioridad: 4
 

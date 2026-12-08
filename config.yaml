@@ -39,3 +39,24 @@ avisos:
   enviar_alertas: true
   enviar_aviso_episodio: true
   enviar_informe_operaciones: true   # informe diario del Agente de Operaciones (si es false, solo avisa si hay problemas)
+
+# ------------------------------------------------------------
+#  DIRECTOR DE CONTENIDO — qué crear hoy (estudio/director.py)
+#  Pesos de la puntuación 0-100. «riesgo» resta. Cámbialos y el plan del día se recalcula.
+# ------------------------------------------------------------
+director:
+  ideas_por_dia: 5
+  pesos:
+    traccion: 20
+    encaje: 15
+    frescura: 15
+    retencion: 15
+    evidencia: 20
+    esfuerzo: 5
+    diversidad: 10
+    riesgo: 10
+
+# Control de variedad (fabrica/cumplimiento.py): avisa a la 2.ª pieza seguida con el mismo formato en un canal.
+# bloquear: true impide crear la 3.ª seguida (se puede poner también en la ficha de un canal).
+variedad:
+  bloquear: false

@@ -4,7 +4,8 @@
 # ============================================================
 
 id: extremadura
-activo: false
+plantilla: naturaleza       # hereda nichos/_plantillas/naturaleza.yaml; lo de esta ficha manda
+activo: true           # activado el 8-dic-2026 («hazlo todo»)
 prioridad: 3
 
 canal:
@@ -26,3 +27,17 @@ fabrica:
   presentadores: "no"
   material_oficial: false
   usar_gameplay: false
+
+agenda:
+  - titulo: "Por qué miles de grullas eligen Extremadura cada invierno"
+    angulo: "La dehesa como despensa: bellota y charcas para pasar el invierno"
+    ganchos: ["Miles de grullas cada invierno", "¿Por qué aquí y no en otro sitio?"]
+    formato: guia
+    duracion: 35
+    por_que: "Temporada de invernada (noviembre-febrero); la Junta señala Extremadura como principal zona de invernada de la grulla común en España"
+    fuente: {titulo: "Junta de Extremadura · Medidas de gestión de la grulla común", url: "https://www.juntaex.es/w/5729"}
+    fecha: "2026-12-08"
+    traccion: 0.5
+    esfuerzo: alto
+    desde: "2026-11-15"
+    hasta: "2027-02-15"

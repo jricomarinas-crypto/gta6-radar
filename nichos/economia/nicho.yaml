@@ -5,6 +5,7 @@
 # ============================================================
 
 id: economia
+plantilla: economia       # hereda nichos/_plantillas/economia.yaml; lo de esta ficha manda
 activo: true           # primer canal nuevo (Rico, 8-dic-2026: «empieza por economía»)
 prioridad: 1             # orden confirmado por Rico el 26-nov: economía → educación → Extremadura → infantil
 
@@ -65,3 +66,19 @@ podcast:
     - {id: "B", nombre: "Narradora", rol: "Narradora", voz_edge: "es-ES-ElviraNeural", voz_elevenlabs: "", color: "#FFC94D"}
   voz: {proveedor: "edge", velocidad: "+4%"}
   pronunciacion: {"IRPF": "i erre pe efe", "ETF": "e te efe", "TAE": "tae", "IPC": "i pe ce", "BCE": "be ce e"}
+
+# Agenda: actualidad con fuente y fecha que el Director de contenido tiene en cuenta (estudio/director.py).
+# Se añade al investigar; cada entrada caduca en «hasta».
+agenda:
+  - titulo: "La inflación baja al 4,1 %: qué significa para tus ahorros"
+    angulo: "Bajar no es abaratar: los precios siguen subiendo, solo que más despacio"
+    ganchos: ["La inflación baja al 4,1 %", "¿Tus ahorros ganan o pierden?"]
+    formato: ultima_hora
+    duracion: 30
+    por_que: "Dato adelantado del IPC de noviembre publicado por el INE; el definitivo llega este mes"
+    fuente: {titulo: "INE · Indicador adelantado del IPC, noviembre 2026", url: "https://www.ine.es/dyngs/Prensa/adIPC1126.pdf"}
+    fecha: "2026-11-27"
+    traccion: 0.7
+    esfuerzo: bajo
+    desde: "2026-11-27"
+    hasta: "2026-12-15"

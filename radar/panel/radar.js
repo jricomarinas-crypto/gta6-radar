@@ -388,6 +388,7 @@ async function fabIdeas() {
                 plataformas: checks.filter(([c]) => c.checked).map(([c]) => c.value)});
               // antes no pasaba nada visible: ahora se va a la pieza y se dice si ya existía
               location.hash = '#/crear/produccion';
+              if (r.aviso_variedad) alert(r.aviso_variedad);
               if (r.ya_existia) alert(`Esta idea ya estaba en el Estudio (pieza ${r.id}). Te llevo a ella.`);
               await fabIdeas(); }, true),
         boton('Descartar…', async () => { const m = prompt('¿Por qué la descartas? (sirve para aprender)');
@@ -464,7 +465,15 @@ function piezaCard(p) {
         ...p.cambios.filter(x => x.version_n).map(x => el('div', {class: 'am', text: `Cambios pedidos (v${x.version_n}): ${x.nota}`})))));
   }
   if (p.etapa === 'Revisión') acciones.append(
-    boton('Aprobar vídeo', async () => { const r = await api(`/api/piezas/${p.id}/aprobar`, {tipo: 'video'});
+    boton('Aprobar vídeo', async () => {
+      const ia = {ninguno: 'sin IA realista', voz_sintetica: 'voz sintética (IA)', imagen_sintetica: 'imagen generada con IA',
+        voz_e_imagen_sintetica: 'voz e imagen generadas con IA'}[p.ai_disclosure] || p.ai_disclosure;
+      let confirmo = false;
+      if (p.revision_reforzada) {   // riesgo alto o infantil: revisión humana obligatoria
+        confirmo = confirm(`Canal de riesgo ${p.riesgo}. ¿Has revisado los datos y sus fuentes, el aviso legal y la etiqueta de IA (${ia})?`);
+        if (!confirmo) return;
+      } else if (p.ai_disclosure !== 'ninguno' && !confirm(`Etiqueta de IA de este vídeo: ${ia}. ¿Correcto?`)) return;
+      const r = await api(`/api/piezas/${p.id}/aprobar`, {tipo: 'video', confirmo});
       if (r.exportacion_auto && !r.exportacion_auto.ok) alert(r.exportacion_auto.aviso); }, true),
     boton('Pedir cambios…', async () => { const n = prompt('¿Qué hay que cambiar?'); if (n) await api(`/api/piezas/${p.id}/cambios`, {nota: n}); }));
   if (['Exportación', 'Publicado'].includes(p.etapa)) {

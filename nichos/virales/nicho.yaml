@@ -1,5 +1,6 @@
 # NICHO «virales» — plantilla desactivada (Megaprompt 3.0 §3). No se usa hasta que Rico lo pida.
 id: virales
+plantilla: humor       # hereda nichos/_plantillas/humor.yaml; lo de esta ficha manda
 activo: false
 canal: {nombre: "VIRALES (plantilla)"}
 fabrica: {carpeta_base: "~/Movies/Virales", presentadores: "no", material_oficial: false, usar_gameplay: false}

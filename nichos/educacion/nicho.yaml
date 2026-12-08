@@ -4,7 +4,8 @@
 # ============================================================
 
 id: educacion
-activo: false
+plantilla: educacion       # hereda nichos/_plantillas/educacion.yaml; lo de esta ficha manda
+activo: true           # activado el 8-dic-2026 («hazlo todo»), nombre del canal pendiente
 prioridad: 2
 
 canal:
@@ -25,3 +26,17 @@ fabrica:
   presentadores: "no"
   material_oficial: false
   usar_gameplay: false
+
+agenda:
+  - titulo: "Gemínidas 2026: hasta 150 estrellas fugaces por hora"
+    angulo: "No las causa un cometa, sino un asteroide: Faetón"
+    ganchos: ["150 estrellas fugaces por hora", "¿Y si no viniera de un cometa?"]
+    formato: guia
+    duracion: 35
+    por_que: "Máximo el 14 de diciembre hacia las 15:00 (hora peninsular), con poca Luna: noches del 13 y 14 muy buenas"
+    fuente: {titulo: "IGN · Observatorio Astronómico Nacional, Gemínidas", url: "https://astronomia.ign.es/web/guest/geminidas"}
+    fecha: "2026-12-08"
+    traccion: 0.8
+    esfuerzo: bajo
+    desde: "2026-12-01"
+    hasta: "2026-12-15"

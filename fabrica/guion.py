@@ -49,13 +49,13 @@ from datetime import date
 
 from estudio.ideas import VARIANTES
 
-ETIQUETAS = ("CONFIRMADO", "REPORTADO", "RUMOR", "OPINIÓN")
+ETIQUETAS = ("CONFIRMADO", "REPORTADO", "ESTIMACIÓN", "RUMOR", "OPINIÓN")  # ESTIMACIÓN: cálculo propio a partir de datos con fuente
 VEREDICTOS = ("VERDAD", "BULO", "A MEDIAS", "SIN CONFIRMAR")
 ESTILOS = ("impacto", "arena", "cartel")
 ESTILO_POR_VARIANTE = {"duelo": "arena", "pistas": "cartel"}
-VOCES = {"leo": "A", "sofi": "B"}
+VOCES = {"leo": "A", "sofi": "B", "narrador": "A", "narradora": "B"}  # A y B: las dos voces del canal
 # de menos a más segura: la etiqueta de pantalla es la menos segura de las afirmaciones de hechos
-ORDEN_ETIQUETA = ["RUMOR", "REPORTADO", "CONFIRMADO"]
+ORDEN_ETIQUETA = ["RUMOR", "ESTIMACIÓN", "REPORTADO", "CONFIRMADO"]
 
 
 class GuionNoValido(ValueError):
@@ -117,7 +117,7 @@ def validar(g: dict) -> tuple[dict, list[str]]:
     for i, e in enumerate(g.get("escenas", [])):
         texto = str(e.get("texto", "")).strip()
         if e.get("voz") not in VOCES:
-            errores.append(f"escena {i + 1}: «voz» debe ser leo o sofi")
+            errores.append(f"escena {i + 1}: «voz» debe ser una de: {', '.join(VOCES)}")
             continue
         if not texto:
             errores.append(f"escena {i + 1}: falta el texto")
@@ -186,6 +186,10 @@ def validar(g: dict) -> tuple[dict, list[str]]:
             e.pop("item")
 
     avisos += avisos_virales(escenas, g.get("cierre", ""))
+    from .cumplimiento import revisar_guion   # reglas del canal en uso: frases prohibidas, consejos, cifras sin fuente
+    e2, a2 = revisar_guion(escenas, g.get("cierre", ""))
+    errores += e2
+    avisos += a2
     if errores:
         raise GuionNoValido(errores)
     g.setdefault("titulo", (g.get("titulos") or {}).get("shorts") or ganchos[0])

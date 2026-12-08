@@ -145,6 +145,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):
                 return self._send(200, _panel(), "text/html; charset=utf-8")
+            if path == "/api/plan-dia":   # Director de contenido: qué crear hoy en todos los canales y por qué
+                from . import director
+                con = db.connect()
+                plan = director.plan_del_dia(con)
+                for i in plan["ideas"]:
+                    t = db.trabajo_activo_de_idea(con, i["id"])
+                    i["en_estudio"] = t["id"] if t else None
+                return self._json(plan)
             if path == "/api/nichos":
                 return self._json({"actual": nicho_activo(), "nichos": nichos()})
             if path == "/api/ideas":
@@ -245,7 +253,25 @@ class Handler(BaseHTTPRequestHandler):
                 plats = body.get("plataformas") if isinstance(body.get("plataformas"), list) else idea.get("plataformas", [])
                 ya_existia = bool(db.trabajo_activo_de_idea(con, idea["id"]))
                 t = flujo.enviar_al_estudio(con, idea, variante, plats)
-                return self._json({**flujo.estado(con, t["id"]), "ya_existia": ya_existia})
+                return self._json({**flujo.estado(con, t["id"]), "ya_existia": ya_existia,
+                                   "aviso_variedad": t.get("aviso_variedad")})
+            if path == "/api/plan-dia/crear":   # «Crear este short»: la idea del plan entra en el flujo normal
+                from . import director
+                plan = director.plan_del_dia(db.connect(), guardar=False)
+                idea = next((i for i in plan["ideas"] if i["id"] == str(body.get("idea_id", ""))), None)
+                if not idea:
+                    raise flujo.Bloqueado("Esa idea ya no está en el plan de hoy. Recarga la página.")
+                fuente = idea.get("fuente") or {}
+                pieza = {"id": idea["id"], "titulo": idea["titulo"], "nicho": idea["nicho"],
+                         "por_que": f"{idea['por_que']} (fuente: {fuente.get('titulo', '')}, {idea.get('fecha', '')})",
+                         "fuentes": [fuente] if fuente.get("url") else [], "origen": "Director de contenido",
+                         "angulo": idea.get("angulo"), "ganchos": idea.get("ganchos"),
+                         "puntuacion": idea["puntuacion"], "desglose": idea["desglose"]}
+                with usar_nicho(idea["nicho"]):
+                    ya = bool(db.trabajo_activo_de_idea(con, pieza["id"]))
+                    t = flujo.enviar_al_estudio(con, pieza, idea["variante"], idea["plataformas"] or ["tiktok", "shorts"])
+                    return self._json({**flujo.estado(con, t["id"]), "ya_existia": ya,
+                                       "aviso_variedad": t.get("aviso_variedad")})
             if path == "/api/descartar-idea":
                 iid, motivo = str(body.get("idea_id", ""))[:80], str(body.get("motivo", "")).strip()
                 if not iid or not motivo:
@@ -272,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
             if accion == "opciones":
                 return self._json(flujo.poner_opciones(con, tid, body.get("fondo"), body.get("voz")))
             if accion == "aprobar":
-                return self._json(flujo.aprobar(con, tid, str(body.get("tipo", ""))))
+                return self._json(flujo.aprobar(con, tid, str(body.get("tipo", "")), bool(body.get("confirmo"))))
             if accion == "cambios":
                 return self._json(flujo.pedir_cambios(con, tid, body.get("nota", "")))
             if accion == "crear":

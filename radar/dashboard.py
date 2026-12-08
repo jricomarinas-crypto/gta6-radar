@@ -18,7 +18,7 @@ AQUI = Path(__file__).parent
 TEMPLATE = AQUI / "dashboard_template.html"
 PANEL = AQUI / "panel"
 CSS = ["base.css", "app.css", "marca.css"]                # orden de carga (marca.css: identidad visual, va la última)
-JS = ["nicho.js", "radar.js", "util.js", "graficas.js", "hoy.js", "investigar.js", "canal.js", "crear.js", "nav.js"]       # radar.js define DATA y utilidades; nav.js arranca
+JS = ["nicho.js", "radar.js", "util.js", "graficas.js", "hoy.js", "investigar.js", "canal.js", "crear.js", "director.js", "nav.js"]       # radar.js define DATA y utilidades; nav.js arranca
 
 
 def _leer(nombres: list[str]) -> str:

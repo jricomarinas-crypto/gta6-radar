@@ -13,7 +13,8 @@ from datetime import datetime
 from pathlib import Path
 
 from fabrica.exportar import ExportacionFallida, verificar
-from fabrica import voz_propia
+from fabrica import cumplimiento, voz_propia
+from radar.config import nicho_activo
 from fabrica.guion import GuionNoValido, hash_guion, validar
 from radar.db import iso
 
@@ -126,6 +127,9 @@ def estado(con, tid: str) -> dict:
                                          "calidad", "guion_hash", "clave", "opciones")}
                     | {"video": bool(ult.get("video_ruta"))}) if ult else None,
         "opciones": op, "tomas": tomas, "clave": clave,
+        "nicho": t.get("nicho") or "gta", "riesgo": cumplimiento.nivel_riesgo(),
+        "revision_reforzada": cumplimiento.revision_reforzada(),
+        "ai_disclosure": ((ult or {}).get("opciones") or {}).get("ai_disclosure") or cumplimiento.ai_disclosure(op),
         "exportacion": export,
         "cambios": [dict(r) for r in con.execute("SELECT nota, version_n, creada_en FROM cambios WHERE trabajo_id=? "
                                                   "ORDER BY creada_en DESC LIMIT 5", (tid,))],
@@ -142,7 +146,11 @@ def enviar_al_estudio(con, idea: dict, variante: str, plataformas: list[str]) ->
     activo = db.trabajo_activo_de_idea(con, idea["id"])
     if activo:  # no se duplica en silencio: se devuelve la pieza que ya existe
         return activo
-    return db.crear_trabajo(con, idea, variante, VARIANTES[variante][0], plataformas)
+    error, aviso = cumplimiento.variedad(con, nicho_activo(idea.get("nicho")), variante, idea.get("titulo", ""))
+    if error:
+        raise Bloqueado(error)
+    t = db.crear_trabajo(con, idea, variante, VARIANTES[variante][0], plataformas)
+    return {**t, "aviso_variedad": aviso} if aviso else t
 
 
 def idea_a_mano(titulo: str, por_que: str, fuentes: list | None = None, origen: str = "a mano") -> dict:
@@ -175,7 +183,7 @@ def programar(con, tid: str, fecha: str | None) -> dict:
     return estado(con, tid)
 
 
-def aprobar(con, tid: str, tipo: str) -> dict:
+def aprobar(con, tid: str, tipo: str, confirmo: bool = False) -> dict:
     st = estado(con, tid)
     t = db.trabajo(con, tid)
     if tipo == "idea":
@@ -193,6 +201,9 @@ def aprobar(con, tid: str, tipo: str) -> dict:
             raise Bloqueado("El guion no está aprobado (o cambió): apruébalo antes que el vídeo.")
         if not v or v["estado_produccion"] != "listo" or v.get("clave") != st["clave"]:
             raise Bloqueado("No hay un vídeo terminado con el guion actual.")
+        if st["revision_reforzada"] and not confirmo:
+            raise Bloqueado("Este canal necesita revisión humana reforzada: confirma que has revisado los datos, "
+                            f"el aviso legal y la etiqueta de IA ({st['ai_disclosure']}) para aprobar el vídeo.")
         db.aprobar(con, tid, "video", v["n"], v["guion_hash"])
         # Al aprobar el vídeo se copia solo a la carpeta del Mac (~/Movies/Punto de Control/AAAA-MM-DD/).
         # Si la copia falla, la aprobación se mantiene y se avisa: el botón «Exportar» queda para reintentar.

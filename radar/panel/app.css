@@ -176,3 +176,11 @@ kbd{border:1px solid #3a4252;border-bottom-width:2px;border-radius:4px;padding:0
 }
 /* Selector de canal (nicho) en la cabecera del Estudio */
 .selector-nicho{font:inherit;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:var(--text);max-width:60vw}
+/* Plan del día (Director de contenido) */
+.plan-canales{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.plan-idea{margin-bottom:12px}
+.desglose-fila{display:grid;grid-template-columns:170px 1fr 48px;gap:8px;align-items:center;margin:3px 0}
+.desglose-barra{height:8px;background:var(--surface);border:1px solid var(--border2);border-radius:999px;overflow:hidden}
+.desglose-barra .pos{display:block;height:100%;background:#2BD67B}
+.desglose-barra .neg{display:block;height:100%;background:#FF5A5F}
+@media (max-width:600px){.desglose-fila{grid-template-columns:120px 1fr 40px}}

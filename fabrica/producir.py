@@ -13,7 +13,7 @@ import shutil
 from estudio import db, rutas
 from podcast import script, tts
 
-from . import biblioteca, broll, calidad, formatos, voces, voz_propia
+from . import biblioteca, broll, calidad, cumplimiento, formatos, voces, voz_propia
 from .guion import plano
 
 
@@ -34,6 +34,8 @@ def render_version(con, vid: str) -> dict:
 
     op = v.get("opciones") or {"fondo": "grafico", "voz": "sintetica"}
     p["voz"] = op.get("voz")
+    op = {**op, "ai_disclosure": cumplimiento.ai_disclosure(op)}   # etiqueta de IA, se confirma al aprobar
+    db.actualizar_version(con, vid, opciones=op)
     db.actualizar_version(con, vid, estado_produccion="en_curso", etapa="Voces", error=None)
     ep = {"segmentos": [{"lineas": [{"habla": ln["habla"], "texto": ln["texto"]} for ln in p["lineas"]]}]}
     if op.get("voz") == "propia":

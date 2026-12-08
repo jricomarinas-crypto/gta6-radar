@@ -23,6 +23,28 @@ REGLAS = """REGLAS DEL GUION (megaprompt §9)
 - 6-10 escenas alternando leo (analista) y sofi (fan). Frases < 12 palabras. Español neutro latinoamericano. 25-45 s."""
 
 
+def reglas(c: dict) -> str:
+    """Las reglas de GTA tal cual; en otros canales, las mismas bases con su idioma, voces y controles."""
+    if c.get("nicho") == "gta":
+        return REGLAS
+    from .cumplimiento import nivel_riesgo
+    idioma = {"es-ES": "español de España", "es-419": "español neutro latinoamericano"}.get(
+        c["canal"].get("idioma", ""), c["canal"].get("idioma", "español"))
+    hosts = (c.get("podcast") or {}).get("presentadores") or []
+    voces = " y ".join(f"{'narrador' if h['id'] == 'A' else 'narradora'} ({h.get('nombre')})" for h in hosts) or "narrador"
+    return ("REGLAS DEL GUION (canal " + c["canal"]["nombre"] + f", riesgo {nivel_riesgo(c)})\n"
+            "- Contenido 100 % propio: nada copiado de otros creadores. Toda cifra con etiqueta, fuente (URL) y fecha.\n"
+            "- Etiquetas: CONFIRMADO (fuente oficial), REPORTADO (medio fiable), ESTIMACIÓN (cálculo propio con datos con "
+            "fuente), RUMOR, OPINIÓN.\n"
+            "- 3 ganchos de tipos distintos (pregunta, dato con número, promesa o conflicto); gancho en menos de 2 s.\n"
+            "- Estructura: gancho → tensión → una sola idea → giro → cierre con pregunta.\n"
+            f"- Voces: {voces}. Frases < 12 palabras. Idioma: {idioma}. 25-45 s.\n"
+            + ("- Solo educativo: ni consejos personalizados ni promesas; nada de cripto.\n"
+               if (c.get("legal") or {}).get("perfil") == "finanzas" else "")
+            + ("- Riesgo alto: cada frase con cifra lleva su afirmación con fuente y fecha.\n"
+               if nivel_riesgo(c) == "alto" else ""))
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["--validar"]:
@@ -72,7 +94,7 @@ def _detalle(con, t: dict) -> None:
         for x in i.get("avisos", []):
             print(f"  Aviso: {x}")
         print("  Vuelve a comprobar la fecha de cada dato antes de escribir; si algo cambió, dilo y no lo cambies tú.")
-    print("\n" + REGLAS + "\n\nESQUEMA: ver la cabecera de fabrica/guion.py")
+    print("\n" + reglas(c) + "\n\nESQUEMA: ver la cabecera de fabrica/guion.py")
     print(f"\nGuárdalo en:\n  {flujo.ruta_guion(t)}\nY compruébalo con:\n  python -m fabrica.encargo --validar {flujo.ruta_guion(t)}")
 
 

@@ -1,0 +1,89 @@
+# PLANTILLA «infantil» — Infantil
+# Un canal nuevo pone «plantilla: infantil» en su nicho.yaml y hereda todo esto; lo que escriba en su ficha manda.
+# Riesgo alto (finanzas, salud, política, infantil) = más controles solos (fabrica/cumplimiento.py).
+
+canal:
+  idioma: es-ES
+  zona_horaria: Europe/Madrid
+  etiqueta: PEQUES
+autonomia: sugerir
+cadencia:
+  shorts_por_semana: 3
+kpi:
+  principal: retención media
+  secundarios:
+  - compartidos por 1.000 vistas
+  - seguidores nuevos
+contenido:
+  variantes:
+  - guia
+  - top
+  etiquetas:
+  - CONFIRMADO
+  - REPORTADO
+  - ESTIMACIÓN
+  - OPINIÓN
+  frases_prohibidas_extra: []
+fabrica:
+  plataformas_por_defecto: []
+  duraciones:
+    tiktok:
+    - 25
+    - 60
+    tiktok_larga:
+    - 61
+    - 90
+    shorts:
+    - 25
+    - 60
+  volumen_lufs: -14
+  estilo: impacto
+  presentadores: 'no'
+  material_oficial: false
+  usar_gameplay: false
+  fondo_por_defecto: video
+  voz_por_defecto: sintetica
+  broll:
+    busquedas:
+    - colorful toys
+    - children drawing
+    excluir:
+    - gta
+    - rockstar
+    - gameplay
+    - game
+    - trailer
+podcast:
+  presentadores:
+  - id: A
+    nombre: Narrador
+    rol: Narrador
+    voz_edge: es-ES-AlvaroNeural
+    voz_elevenlabs: ''
+    color: '#4FC3F7'
+  - id: B
+    nombre: Narradora
+    rol: Narradora
+    voz_edge: es-ES-ElviraNeural
+    voz_elevenlabs: ''
+    color: '#FFC94D'
+  voz:
+    proveedor: edge
+    velocidad: +4%
+  pronunciacion: {}
+  subida:
+    privacidad: private
+    contenido_sintetico: true
+publicacion:
+  prefijo_titulo: ''
+  mejor_hora: pendiente de medir con tus datos
+  hashtags_tiktok: ''
+  hashtags_shorts: '#Shorts'
+plantilla_nombre: Infantil
+riesgo: alto
+publico:
+  tipo: infantil
+  tono: lento, cálido, repetición y pausas
+legal:
+  perfil: infantil
+  made_for_kids: true

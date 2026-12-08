@@ -10,6 +10,7 @@ data/estudio_site/
 estudio/ideas/
 estudio/guiones/
 assets/broll/_pexels/
+assets/broll/_pixabay/
 .DS_Store
 
 # gameplay propio (pesa mucho; se queda en tu Mac)

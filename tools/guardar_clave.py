@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PERMITIDAS = {"PEXELS_API_KEY", "YOUTUBE_API_KEY", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"}
+PERMITIDAS = {"PEXELS_API_KEY", "PIXABAY_API_KEY", "YOUTUBE_API_KEY", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"}
 
 
 def guardar_en_env(nombre: str, valor: str, env: Path = ROOT / ".env") -> None:

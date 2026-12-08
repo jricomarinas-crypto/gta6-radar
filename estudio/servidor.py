@@ -182,7 +182,8 @@ class Handler(BaseHTTPRequestHandler):
                 from radar.llm import modo
                 return self._json({"conexiones": [
                     {"nombre": "YouTube (lectura)", "ok": bool(env("YOUTUBE_API_KEY")), "como": "YOUTUBE_API_KEY en .env o GitHub Secrets"},
-                    {"nombre": "Pexels (vídeo de fondo)", "ok": bool(env("PEXELS_API_KEY")), "como": "PEXELS_API_KEY en .env"},
+                    {"nombre": "Vídeo de fondo (Pexels o Pixabay)", "ok": bool(env("PEXELS_API_KEY") or env("PIXABAY_API_KEY")),
+                     "como": "python tools/guardar_clave.py PIXABAY_API_KEY"},
                     {"nombre": "IA de pago (Anthropic)", "ok": modo() == "api" and bool(env("ANTHROPIC_API_KEY")),
                      "como": f"desactivada a propósito (ia.modo: {modo()})"},
                     {"nombre": "Subida a YouTube (OAuth)", "ok": bool(env("YT_REFRESH_TOKEN")), "como": "tools/get_youtube_token.py"},

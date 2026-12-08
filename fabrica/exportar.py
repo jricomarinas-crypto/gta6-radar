@@ -50,9 +50,9 @@ def _creditos_txt(op: dict) -> str:
     if any(c.get("credito") for c in op.get("creditos", [])):
         txt += ("Cuenta de fans, sin relación con Rockstar Games. Imágenes oficiales de Rockstar Games "
                 "(rockstargames.com/VI/media). Grand Theft Auto VI © Rockstar Games.\n\n")
-    cr =[c for c in op.get("creditos", []) if c.get("fuente") == "Pexels" and c.get("autor")]
+    cr = [c for c in op.get("creditos", []) if c.get("fuente") in ("Pexels", "Pixabay") and c.get("autor")]
     if cr:
-        txt += "Vídeo de fondo: " + "; ".join(f"{c['autor']} (Pexels) {c.get('url', '')}".strip() for c in cr) + "\n\n"
+        txt += "Vídeo de fondo: " + "; ".join(f"{c['autor']} ({c['fuente']}) {c.get('url', '')}".strip() for c in cr) + "\n\n"
     return txt
 
 

@@ -91,6 +91,58 @@ def buscar_pexels(busqueda: str, cuantos: int) -> list[Path]:
     return out
 
 
+# ------------------------------------------------------------------ Pixabay (alternativa gratis a Pexels)
+# A 8-dic-2026 Pexels tiene «pausada» la emisión de claves nuevas; Pixabay da clave gratis al crear cuenta.
+# Licencia de Pixabay: uso comercial permitido sin atribución obligatoria; su API pide indicar de dónde salen los
+# vídeos (lo hacemos en el texto de publicación) y no enlazarlos en caliente (los descargamos a la caché).
+CACHE_PIXABAY = CARPETA / "_pixabay"
+API_PIXABAY = "https://pixabay.com/api/videos/"
+LICENCIA_PIXABAY = "Pixabay Content License (uso comercial permitido, sin atribución obligatoria)"
+
+
+def _creditos_pixabay() -> dict:
+    f = CACHE_PIXABAY / "creditos.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def buscar_pixabay(busqueda: str, cuantos: int) -> list[Path]:
+    """Hasta `cuantos` clips de Pixabay para la búsqueda (de la caché si ya están)."""
+    clave = env("PIXABAY_API_KEY")
+    creditos = _creditos_pixabay()
+    ya = [CACHE_PIXABAY / f"{vid}.mp4" for vid, c in creditos.items()
+          if c.get("busqueda") == busqueda and (CACHE_PIXABAY / f"{vid}.mp4").exists()]
+    if len(ya) >= cuantos or not clave:
+        return ya[:cuantos]
+    r = requests.get(API_PIXABAY, params={"key": clave, "q": busqueda[:100], "safesearch": "true", "per_page": 20},
+                     timeout=30)
+    r.raise_for_status()
+    out = list(ya)
+    for v in r.json().get("hits", []):
+        if len(out) >= cuantos:
+            break
+        vid = str(v["id"])
+        if vid in creditos or excluido(v.get("pageURL", "")) or excluido(v.get("tags", "")) or excluido(busqueda):
+            continue
+        tam = v.get("videos") or {}
+        f = next((tam[k] for k in ("large", "medium") if (tam.get(k) or {}).get("url") and tam[k].get("height", 0) >= 720),
+                 None)
+        if not f:
+            continue
+        CACHE_PIXABAY.mkdir(parents=True, exist_ok=True)
+        destino = CACHE_PIXABAY / f"{vid}.mp4"
+        with requests.get(f["url"], stream=True, timeout=120) as d:
+            d.raise_for_status()
+            with open(destino, "wb") as fh:
+                for trozo in d.iter_content(1 << 20):
+                    fh.write(trozo)
+        creditos[vid] = {"busqueda": busqueda, "autor": v.get("user", ""), "url": v.get("pageURL", ""),
+                         "licencia": LICENCIA_PIXABAY}
+        out.append(destino)
+    CACHE_PIXABAY.mkdir(parents=True, exist_ok=True)
+    (CACHE_PIXABAY / "creditos.json").write_text(json.dumps(creditos, ensure_ascii=False, indent=2), encoding="utf-8")
+    return out
+
+
 def _norm(t: str) -> str:
     import unicodedata
     return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
@@ -131,6 +183,8 @@ def credito(clip: Path) -> dict:
         return {"fuente": "gameplay propio", "archivo": clip.name}
     if clip.parent == CACHE:
         return {**_creditos().get(clip.stem, {}), "fuente": "Pexels"}
+    if clip.parent == CACHE_PIXABAY:
+        return {**_creditos_pixabay().get(clip.stem, {}), "fuente": "Pixabay"}
     return {"fuente": "propio", "archivo": clip.name}
 
 
@@ -155,7 +209,8 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None,
         return _elegir_gameplay(propio, n, pedidas, rng), "gameplay propio de GTA 6"
     clips: list[Path] = []
     motivo = ""
-    if env("PEXELS_API_KEY") or any(CACHE.glob("*.mp4")):
+    pixabay = not env("PEXELS_API_KEY") and (env("PIXABAY_API_KEY") or any(CACHE_PIXABAY.glob("*.mp4")))
+    if env("PEXELS_API_KEY") or any(CACHE.glob("*.mp4")) or pixabay:
         try:
             pool: dict[str, list[Path]] = {}
             orden = busquedas[:]
@@ -163,12 +218,12 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None,
             for i in range(n):
                 q = pedidas[i] if i < len(pedidas) and pedidas[i] else orden[i % len(orden)]
                 if q not in pool:
-                    pool[q] = buscar_pexels(q, 4)
+                    pool[q] = buscar_pixabay(q, 4) if pixabay else buscar_pexels(q, 4)
                     rng.shuffle(pool[q])
                 if pool[q]:
                     clips.append(pool[q][i % len(pool[q])])
         except requests.RequestException as e:
-            motivo = f"Pexels no respondió ({e.__class__.__name__}); "
+            motivo = f"{'Pixabay' if pixabay else 'Pexels'} no respondió ({e.__class__.__name__}); "
             clips = []
     if not clips:
         propios = sorted(p for p in carpeta_propia().glob("*.mp4") if not excluido(p.name))
@@ -176,7 +231,7 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None,
             rng.shuffle(propios)
             clips = [propios[i % len(propios)] for i in range(n)]
     if not clips:
-        return [], motivo + "sin PEXELS_API_KEY ni clips en assets/broll/: se usa el fondo gráfico"
+        return [], motivo + "sin PEXELS_API_KEY ni PIXABAY_API_KEY ni clips propios: se usa el fondo gráfico"
     return clips, motivo + "vídeo real de fondo"
 
 

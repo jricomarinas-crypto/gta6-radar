@@ -5,12 +5,13 @@
 # ============================================================
 
 id: economia
-activo: false          # se enciende cuando Rico dé el OK al primer vídeo de prueba
+activo: true           # primer canal nuevo (Rico, 8-dic-2026: «empieza por economía»)
 prioridad: 1             # orden confirmado por Rico el 26-nov: economía → educación → Extremadura → infantil
 
 canal:
   nombre: "RICHONOMY"
   subtitulo: "La economía que te afecta esta semana"
+  etiqueta: "ECONOMÍA"   # píldora junto a la marca en el vídeo
   idioma: "es-ES"
   zona_horaria: "Europe/Madrid"
 
@@ -18,7 +19,10 @@ publico: {tipo: adulto, edad: "18-45", paises: ["ES", "MX", "AR", "CO"]}
 
 contenido:
   series: ["El número de la semana", "Experimento: un año con…", "¿Qué harías tú?", "El error caro", "La economía de…"]
-  estilo: "pizarra"      # pendiente de construir (fase F4); mientras tanto, «cartel»
+  estilo: "pizarra"      # estilo propio, pendiente de construir; mientras tanto la Fábrica usa fabrica.estilo
+  # Formatos de short que tienen sentido aquí (los de GTA como «mapa de Leonida» o «GTA 5 frente a GTA 6», no)
+  # («duelo» y «pistas» usan los estilos arena/cartel, que dibujan a Leo y Sofi: fuera hasta tener personajes propios)
+  variantes: ["ultima_hora", "verdad_bulo", "top", "guia"]
   voz: "Rico"
   etiquetas: ["CONFIRMADO", "REPORTADO", "ESTIMACIÓN", "OPINIÓN"]
   frases_prohibidas_extra: ["hazte rico", "dinero fácil", "rentabilidad asegurada", "sin riesgo"]
@@ -28,11 +32,36 @@ fuentes_primarias: ["ine.es", "bde.es", "ecb.europa.eu", "cnmv.es", "agenciatrib
 legal:
   perfil: finanzas
   aviso_en_pantalla: "Contenido educativo. No es asesoramiento financiero."
+  aviso_en_texto: "Contenido educativo y general. No es una recomendación personalizada de inversión ni asesoramiento financiero."
   cripto: false          # por defecto, nada de cripto (Circular 1/2022 de la CNMV)
   made_for_kids: false
 
 fabrica:
   carpeta_base: "~/Movies/Richonomy"
   plataformas_por_defecto: ["tiktok", "shorts"]
-  presentadores: "no"
+  duraciones: {tiktok: [25, 60], tiktok_larga: [61, 90], shorts: [25, 60]}
+  volumen_lufs: -14
+  estilo: "impacto"                 # hasta que exista «pizarra»
+  presentadores: "no"               # Leo y Sofi son de GTA; Richonomy no tiene personajes animados (de momento)
   material_oficial: false
+  usar_gameplay: false
+  fondo_por_defecto: "video"
+  voz_por_defecto: "propia"         # Megaprompt 3.0: la voz de economía es la de Rico
+  broll:
+    carpeta: "assets/broll/economia"
+    busquedas: ["coins money closeup", "supermarket aisle", "calculator bills", "city street spain", "stock market screen", "shopping cart"]
+    excluir: ["gta", "rockstar", "gameplay", "game", "trailer", "casino", "bitcoin", "crypto"]
+
+publicacion:
+  prefijo_titulo: ""
+  mejor_hora: "13:00–15:00 o 20:00–22:00 hora de España (pendiente de medir con tus datos)"
+  hashtags_tiktok: "#finanzaspersonales #ahorro #economia #dinero"
+  hashtags_shorts: "#economia #finanzaspersonales #Shorts"
+
+# Voz sintética de reserva (si no grabas tu voz): narradores de España en Edge TTS (gratis)
+podcast:
+  presentadores:
+    - {id: "A", nombre: "Narrador", rol: "Narrador", voz_edge: "es-ES-AlvaroNeural", voz_elevenlabs: "", color: "#2BD67B"}
+    - {id: "B", nombre: "Narradora", rol: "Narradora", voz_edge: "es-ES-ElviraNeural", voz_elevenlabs: "", color: "#FFC94D"}
+  voz: {proveedor: "edge", velocidad: "+4%"}
+  pronunciacion: {"IRPF": "i erre pe efe", "ETF": "e te efe", "TAE": "tae", "IPC": "i pe ce", "BCE": "be ce e"}

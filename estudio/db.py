@@ -166,6 +166,7 @@ CREATE TABLE IF NOT EXISTS seguimientos (
 """
 
 COLUMNAS_TRABAJOS = {
+    "nicho": "TEXT DEFAULT 'gta'",  # canal de la pieza (nichos/<id>); las piezas de antes son de GTA
     "estado_editorial": "TEXT DEFAULT 'en_estudio'",
     "motivo_descarte": "TEXT",
     "estado_publicacion": "TEXT DEFAULT 'no_publicado'",
@@ -250,10 +251,12 @@ def evento(con, tid: str, tipo: str, version_n: int | None = None, plataforma: s
 # ------------------------------------------------------------------ trabajos (piezas)
 def crear_trabajo(con, idea: dict, variante: str, formato: str, plataformas: list[str]) -> dict:
     tid = secrets.token_hex(3)  # corto para decirlo en el chat: «encargo a1b2c3»
+    from radar.config import nicho_activo
     con.execute("""INSERT INTO trabajos(id,idea_id,idea,formato,variante,plataformas,estado,paso,creado_en,
-                                        estado_editorial,estado_publicacion)
-                   VALUES(?,?,?,?,?,?,'en_estudio','Brief',?,'en_estudio','no_publicado')""",
-                (tid, idea["id"], jdump(idea), formato, variante, jdump(plataformas), iso()))
+                                        estado_editorial,estado_publicacion,nicho)
+                   VALUES(?,?,?,?,?,?,'en_estudio','Brief',?,'en_estudio','no_publicado',?)""",
+                (tid, idea["id"], jdump(idea), formato, variante, jdump(plataformas), iso(),
+                 nicho_activo(idea.get("nicho"))))
     con.commit()
     evento(con, tid, "pieza_creada")
     return trabajo(con, tid)

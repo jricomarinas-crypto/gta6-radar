@@ -174,3 +174,5 @@ kbd{border:1px solid #3a4252;border-bottom-width:2px;border-radius:4px;padding:0
   .cal-cab,.cal-dia.vacio,.cal-dia:not(.con):not(.hoy){display:none}
   .cal-dia{min-height:0}
 }
+/* Selector de canal (nicho) en la cabecera del Estudio */
+.selector-nicho{font:inherit;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:var(--text);max-width:60vw}

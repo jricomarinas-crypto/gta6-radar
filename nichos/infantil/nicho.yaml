@@ -26,3 +26,4 @@ fabrica:
   plataformas_por_defecto: []   # nada de TikTok ni Shorts para niños; solo su canal de YouTube
   presentadores: "no"
   material_oficial: false
+  usar_gameplay: false

@@ -458,7 +458,7 @@ def _barras(esc, stats, x, y, ancho):
 def _top_item(esc, guion, i, titular, ctx=None):
     items = guion.get("top") or []
     it, n = items[i], len(items)
-    _pill(esc, f"TOP {n}", str(it.get("categoria", "") or "GTA 6"))
+    _pill(esc, f"TOP {n}", str(it.get("categoria", "") or cfg().get("canal", {}).get("etiqueta") or "GTA 6"))
     stats = it.get("stats") or []
     alto = 640
     t = E.tarjeta(880, alto)
@@ -484,7 +484,7 @@ def _top_item(esc, guion, i, titular, ctx=None):
 
 def _resumen_top(esc, guion, titular):
     items = (guion.get("top") or [])[:6]
-    _pill(esc, f"TOP {len(items)}", str((items[0].get("categoria") if items else "") or "GTA 6"))
+    _pill(esc, f"TOP {len(items)}", str((items[0].get("categoria") if items else "") or cfg().get("canal", {}).get("etiqueta") or "GTA 6"))
     y = 360
     orden = sorted(range(len(items)), key=lambda k: _puesto(guion, k))
     for j, k in enumerate(orden):

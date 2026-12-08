@@ -51,3 +51,28 @@ class TestNichos(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNichoEnLaFabrica(unittest.TestCase):
+    def test_textos_y_material_por_canal(self):
+        from fabrica import biblioteca, exportar
+        from estudio import rutas
+        with mock.patch.dict(os.environ, {"PC_RAIZ_PRUEBAS": "/tmp/pc-prueba-nichos"}):
+            with config.usar_nicho("economia"):
+                self.assertEqual(rutas.carpeta_base().name, "Richonomy")
+                self.assertFalse(biblioteca.usar_gameplay())
+                pub = exportar._publicacion()
+                self.assertEqual(pub["prefijo"], "")
+                self.assertNotIn("GTA", pub["tiktok"] + pub["shorts"])
+                self.assertIn("asesoramiento financiero", exportar._aviso({}))
+            with config.usar_nicho("gta"):   # GTA, como siempre
+                self.assertEqual(rutas.carpeta_base().name, "Punto de Control")
+                self.assertTrue(biblioteca.usar_gameplay())
+                self.assertEqual(exportar._publicacion()["prefijo"], "GTA 6")
+                self.assertNotIn("asesoramiento", exportar._aviso({}))
+
+    def test_usar_nicho_solo_dura_el_bloque(self):
+        os.environ.pop("PC_NICHO", None)
+        with config.usar_nicho("economia"):
+            self.assertEqual(config.cfg()["nicho"], "economia")
+        self.assertEqual(config.cfg()["nicho"], "gta")

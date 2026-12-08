@@ -56,7 +56,7 @@ def _pills(img, guion: dict) -> None:
     x0, y0, x, y1 = pill(img, (x, Y_PILLS), cfg()["canal"]["nombre"], font(F_BLACK, 24), (255, 255, 255, 255),
                          (12, 10, 20, 200), pad=(14, 8), outline=(255, 255, 255, 60))
     _caja_txt((x0, y0, x, y1))
-    x0, y0, x, y1 = pill(img, (x + 10, Y_PILLS), "GTA 6", font(F_BOLD, 24), (255, 255, 255, 255), rgb(PINK, 210), pad=(14, 8))
+    x0, y0, x, y1 = pill(img, (x + 10, Y_PILLS), etiqueta_canal(), font(F_BOLD, 24), (255, 255, 255, 255), rgb(PINK, 210), pad=(14, 8))
     _caja_txt((x0, y0, x, y1))
     st = (guion.get("etiqueta") or "").upper()
     if st:
@@ -364,6 +364,31 @@ def _planos(guion: dict, lines: list[dict], total: float) -> list[dict]:
     return planos
 
 
+Y_AVISO = 1160   # encima de los subtítulos y dentro de la zona segura
+
+
+def _aviso_en_pantalla(video: Path, texto: str, total: float, workdir: Path) -> list[int]:
+    """Pone el aviso legal del canal en los 3 primeros y los 3 últimos segundos (píldora pequeña). Devuelve su caja."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    x0, y0, x1, y1 = pill(img, (X0, Y_AVISO), texto, font(F_BOLD, 26), (255, 255, 255, 235), (10, 12, 16, 190),
+                          pad=(14, 8))
+    png = workdir / "aviso_legal.png"
+    img.save(png)
+    tmp = video.with_name("video_aviso.mp4")
+    fin = max(0.0, total - 3)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-i", str(png), "-filter_complex",
+                    f"[0:v][1:v]overlay=0:0:enable='lt(t,3)+gte(t,{fin:.2f})'[v]", "-map", "[v]", "-map", "0:a?",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy",
+                    str(tmp)], check=True)
+    tmp.replace(video)
+    return [round(x0), round(y0), round(x1), round(y1)]
+
+
+def etiqueta_canal() -> str:
+    """Píldora corta del tema junto a la marca: «GTA 6» en Punto de Control; cada canal pone la suya (canal.etiqueta)."""
+    return str(cfg().get("canal", {}).get("etiqueta") or "GTA 6")
+
+
 def estilo() -> str:
     """«impacto» (letra Anton, animaciones; fabrica/animar.py) o «clasico» (fotogramas fijos de siempre)."""
     return (cfg().get("fabrica", {}).get("estilo") or "clasico").lower()
@@ -439,6 +464,10 @@ def montar(guion: dict, lines: list[dict], audio: Path, total: float, workdir: P
            "mapa": PINK}.get(guion["formato"], CYAN)
     render.ffmpeg_compose(items, audio, ass, out, W, H, None if impacto else WAVE, total, bar_color=bar, fade=True,
                           lufs=lufs, fondo=fondo, crf=18, encima=encima)
+    aviso = (cfg().get("legal") or {}).get("aviso_en_pantalla")
+    if aviso:   # aviso legal del canal (p. ej. Richonomy: «no es asesoramiento financiero»); GTA no tiene
+        caja = _aviso_en_pantalla(out, aviso, total, workdir)
+        cajas.append(caja)
     unicas = sorted({tuple(c) for c in cajas})
     out.with_suffix(".montaje.json").write_text(json.dumps({
         "primer_fotograma": planos[0]["fase"] if planos else None,

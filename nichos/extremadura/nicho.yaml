@@ -25,3 +25,4 @@ fabrica:
   carpeta_base: "~/Movies/Iberia Vibes"
   presentadores: "no"
   material_oficial: false
+  usar_gameplay: false

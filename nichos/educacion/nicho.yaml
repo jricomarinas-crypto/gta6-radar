@@ -24,3 +24,4 @@ fabrica:
   carpeta_base: "~/Movies/Educacion"
   presentadores: "no"
   material_oficial: false
+  usar_gameplay: false

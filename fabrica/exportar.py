@@ -20,6 +20,7 @@ from pathlib import Path
 
 from estudio import db, rutas
 from estudio.ideas import slug
+from radar.config import cfg
 from podcast.publicar import HASHTAGS_TIKTOK, HORA
 
 from .guion import fuentes, plano
@@ -30,7 +31,16 @@ AVISO_PROPIA = "Narración: voz real del creador. Cada dato lleva su fuente; los
 
 
 def _aviso(op: dict) -> str:
-    return AVISO_PROPIA if op.get("voz") == "propia" else AVISO
+    base = AVISO_PROPIA if op.get("voz") == "propia" else AVISO
+    legal = (cfg().get("legal") or {}).get("aviso_en_texto")   # p. ej. Richonomy: «no es asesoramiento financiero»
+    return f"{legal}\n{base}" if legal else base
+
+
+def _publicacion() -> dict:
+    """Textos de publicación del canal (nicho.yaml → publicacion). Sin nada, los de Punto de Control (GTA 6)."""
+    p = cfg().get("publicacion") or {}
+    return {"prefijo": p.get("prefijo_titulo", "GTA 6"), "tiktok": p.get("hashtags_tiktok", HASHTAGS_TIKTOK),
+            "shorts": p.get("hashtags_shorts", "#GTA6 #Shorts"), "hora": p.get("mejor_hora", HORA)}
 
 
 def _creditos_txt(op: dict) -> str:
@@ -73,23 +83,24 @@ def _fuentes_txt(g: dict) -> str:
 def _txt_tiktok(g: dict, op: dict | None = None) -> str:
     op = op or {}
     texto = ((g.get("titulos") or {}).get("tiktok") or g["ganchos"][g["gancho_elegido"]]).strip()
-    tags = " ".join(g.get("hashtags") or []) or HASHTAGS_TIKTOK
+    tags = " ".join(g.get("hashtags") or []) or _publicacion()["tiktok"]
     return (f"TEXTO PARA TIKTOK (copiar y pegar)\n\n{texto} {tags}\n\n"
             f"COMENTARIO FIJADO\n{g.get('cierre') or '¿Tú qué opinas? Te leo 👇'}\n\n"
-            f"ANTES DE PUBLICAR\n{_ia_paso(op, 'tiktok')}\n- Mejor hora: {HORA}.\n\n"
+            f"ANTES DE PUBLICAR\n{_ia_paso(op, 'tiktok')}\n- Mejor hora: {_publicacion()['hora']}.\n\n"
             f"FUENTES (para responder dudas)\n{_fuentes_txt(g)}\n\n{_creditos_txt(op)}")
 
 
 def _txt_shorts(g: dict, op: dict | None = None) -> str:
     op = op or {}
     titulo = ((g.get("titulos") or {}).get("shorts") or g.get("titulo") or "").strip()
-    if "gta 6" not in titulo.lower() and "gta vi" not in titulo.lower():
-        titulo = f"GTA 6: {titulo}"
+    pre = _publicacion()["prefijo"]
+    if pre and pre.lower() not in titulo.lower() and not (pre == "GTA 6" and "gta vi" in titulo.lower()):
+        titulo = f"{pre}: {titulo}"
     titulo = titulo[:90] + ("" if "#shorts" in titulo.lower() else " #Shorts")
     return (f"TÍTULO\n{titulo}\n\nDESCRIPCIÓN\n{(g.get('descripcion') or g.get('titulo') or '').strip()}\n\n"
-            f"Fuentes:\n{_fuentes_txt(g)}\n\n{_creditos_txt(op)}{_aviso(op)}\n\n#GTA6 #Shorts\n\n"
+            f"Fuentes:\n{_fuentes_txt(g)}\n\n{_creditos_txt(op)}{_aviso(op)}\n\n{_publicacion()['shorts']}\n\n"
             f"COMENTARIO FIJADO\n{g.get('cierre') or '¿Tú qué opinas?'}\n\n"
-            f"ANTES DE PUBLICAR\n{_ia_paso(op, 'shorts')}\n- Mejor hora: {HORA}.\n")
+            f"ANTES DE PUBLICAR\n{_ia_paso(op, 'shorts')}\n- Mejor hora: {_publicacion()['hora']}.\n")
 
 
 def _siguiente_nn(dia: Path) -> int:

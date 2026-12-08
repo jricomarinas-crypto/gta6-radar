@@ -366,7 +366,8 @@ function boton(texto, fn, pri) {
 async function fabIdeas() {
   const d = await api('/api/ideas');
   FAB.variantes = d.variantes; FAB.plataformas = d.plataformas;
-  $('#fab-info').textContent = (d.demo ? 'Ideas de DEMOSTRACIÓN (datos inventados) · ' : '') + `los vídeos se exportan a ${d.carpeta}`;
+  $('#fab-info').textContent = (d.aviso ? d.aviso + ' · ' : '') + (d.demo ? 'Ideas de DEMOSTRACIÓN (datos inventados) · ' : '')
+    + `los vídeos se exportan a ${d.carpeta}`;
   $('#fab-ideas').replaceChildren(...(d.ideas.length ? d.ideas.map(i => {
     const sel = el('select', {'aria-label': 'Formato'}, ...Object.entries(FAB.variantes).map(([k, [f, n]]) => el('option', {value: k, text: `${f} · ${n}`})));
     sel.value = i.variante;
@@ -554,7 +555,7 @@ async function initFabrica() {
   $('#fab-carpeta').addEventListener('click', () => api('/api/abrir-carpeta', {}));
   $('#fab-mano').addEventListener('click', () => { $('#fab-mano-form').hidden = !$('#fab-mano-form').hidden; });
   $('#fab-mano-form').addEventListener('submit', async e => { e.preventDefault();
-    try { await api('/api/enviar', {a_mano: true, titulo: $('#mano-titulo').value, por_que: $('#mano-porque').value, variante: 'ultima_hora', plataformas: ['tiktok', 'shorts']});
+    try { await api('/api/enviar', {a_mano: true, titulo: $('#mano-titulo').value, por_que: $('#mano-porque').value, variante: FAB.variantes.ultima_hora ? 'ultima_hora' : Object.keys(FAB.variantes)[0], plataformas: ['tiktok', 'shorts']});
       e.target.reset(); e.target.hidden = true; await fabPiezas(true); } catch (err) { alert(err.message); } });
   await fabPiezas(true);
   setInterval(() => fabPiezas(false).catch(() => {}), 3000);

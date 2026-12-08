@@ -96,8 +96,13 @@ def _norm(t: str) -> str:
     return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
 
 
+def carpeta_propia() -> Path:
+    """Clips propios de fondo del canal: assets/broll/ en GTA; cada canal puede tener la suya (fabrica.broll.carpeta)."""
+    return ROOT / _conf().get("carpeta", "assets/broll")
+
+
 def gameplay_propio() -> list[Path]:
-    if not GAMEPLAY.is_dir():
+    if not GAMEPLAY.is_dir() or not cfg().get("fabrica", {}).get("usar_gameplay", True):
         return []
     return sorted(p for p in GAMEPLAY.iterdir() if p.suffix.lower() in EXT_VIDEO and not p.name.startswith("."))
 
@@ -166,7 +171,7 @@ def elegir(n: int, semilla: str, por_escena: list[str | None] | None = None,
             motivo = f"Pexels no respondió ({e.__class__.__name__}); "
             clips = []
     if not clips:
-        propios = sorted(p for p in CARPETA.glob("*.mp4") if not excluido(p.name))
+        propios = sorted(p for p in carpeta_propia().glob("*.mp4") if not excluido(p.name))
         if propios:
             rng.shuffle(propios)
             clips = [propios[i % len(propios)] for i in range(n)]

@@ -2,4 +2,4 @@
 id: virales
 activo: false
 canal: {nombre: "VIRALES (plantilla)"}
-fabrica: {carpeta_base: "~/Movies/Virales", presentadores: "no", material_oficial: false}
+fabrica: {carpeta_base: "~/Movies/Virales", presentadores: "no", material_oficial: false, usar_gameplay: false}

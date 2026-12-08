@@ -43,7 +43,7 @@ def trabajo_dir(tid: str) -> Path:
 
 
 def carpeta_base() -> Path:
+    """Carpeta del Mac del canal (nicho) en uso: fabrica.carpeta_base de su nicho.yaml."""
+    base = Path(cfg().get("fabrica", {}).get("carpeta_base", "~/Movies/Punto de Control"))
     r = _raiz_pruebas()
-    if r:
-        return r / "Punto de Control"
-    return Path(cfg().get("fabrica", {}).get("carpeta_base", "~/Movies/Punto de Control")).expanduser()
+    return (r / base.name) if r else base.expanduser()

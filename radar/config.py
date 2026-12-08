@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import threading
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -46,20 +48,38 @@ def _fusionar(base: dict, encima: dict) -> dict:
     return out
 
 
+_local = threading.local()
+
+
+@contextmanager
+def usar_nicho(nicho: str | None):
+    """Mientras dure el bloque, cfg() sin argumento devuelve la configuración de ese canal (solo en este hilo).
+    Lo usan el Estudio y la cola de vídeos para fabricar y exportar cada pieza con los datos de SU canal."""
+    antes = getattr(_local, "nicho", None)
+    _local.nicho = (nicho or "").strip().lower() or None
+    try:
+        yield
+    finally:
+        _local.nicho = antes
+
+
 def nicho_activo(nicho: str | None = None) -> str:
-    """Qué canal (nicho) se usa: el que se pasa, si no la variable PC_NICHO, si no nicho_por_defecto, si no «gta»."""
-    return (nicho or os.environ.get("PC_NICHO") or _leer_yaml(ROOT / "config.yaml").get("nicho_por_defecto")
+    """Qué canal (nicho) se usa: el que se pasa, si no el de usar_nicho(), si no la variable PC_NICHO,
+    si no nicho_por_defecto, si no «gta»."""
+    return (nicho or getattr(_local, "nicho", None) or os.environ.get("PC_NICHO") or _leer_yaml(ROOT / "config.yaml").get("nicho_por_defecto")
             or "gta").strip().lower()
 
 
 def nichos() -> list[dict]:
-    """Lista de canales con su ficha básica (id, nombre, activo, prioridad), en el orden de nichos/."""
+    """Lista de canales con su ficha básica (id, nombre, activo, prioridad), los activos primero."""
     out = []
     for d in sorted(p for p in NICHOS_DIR.iterdir() if (p / "nicho.yaml").exists()) if NICHOS_DIR.exists() else []:
         n = _leer_yaml(d / "nicho.yaml")
         out.append({"id": n.get("id", d.name), "nombre": (n.get("canal") or {}).get("nombre", d.name),
                     "activo": bool(n.get("activo", False)), "prioridad": n.get("prioridad")})
-    return out
+    # primero los activos, luego por prioridad (1, 2, 3…); «mantenimiento» (GTA) va delante de los números
+    return sorted(out, key=lambda n: (not n["activo"], n["prioridad"] if isinstance(n["prioridad"], int)
+                                      else (0 if n["prioridad"] else 99), n["id"]))
 
 
 @lru_cache(maxsize=16)

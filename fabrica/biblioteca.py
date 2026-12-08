@@ -166,8 +166,14 @@ def temas(texto: str) -> list[str]:
     return [t for t, ws in TEMAS.items() if palabras & set(ws)]
 
 
+def usar_gameplay() -> bool:
+    """El gameplay de GTA de assets/gameplay/ solo vale para el canal de GTA (los demás ponen usar_gameplay: false)."""
+    return bool(cfg().get("fabrica", {}).get("usar_gameplay", True))
+
+
 def disponibles() -> list[dict]:
-    return [x for x in indice() if x["origen"] == "propio" or permitido_oficial()]
+    return [x for x in indice() if (x["origen"] == "propio" and usar_gameplay())
+            or (x["origen"] == "oficial" and permitido_oficial())]
 
 
 def textos_escenas(g: dict) -> list[str]:

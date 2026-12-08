@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 from fabrica import cola
 from radar import dashboard
-from radar.config import DATA_DIR, cfg
+from radar.config import DATA_DIR, cfg, nicho_activo, nichos, usar_nicho
 
 from . import api_canal, api_investigar, db, flujo, ideas, rutas
 
@@ -46,6 +46,12 @@ def _ideas() -> tuple[list[dict], bool]:
     finally:
         con_r.close()
         con_e.close()
+
+
+def _variantes_del_canal() -> dict:
+    """Formatos de short que tiene sentido ofrecer en el canal elegido (contenido.variantes del nicho; GTA: todos)."""
+    permitidas = (cfg().get("contenido") or {}).get("variantes")
+    return {k: v for k, v in ideas.VARIANTES.items() if not permitidas or k in permitidas}
 
 
 def _panel() -> bytes:
@@ -112,17 +118,47 @@ class Handler(BaseHTTPRequestHandler):
         self._send(206 if rango else 200, datos, "video/mp4", cab)
 
     # ---------------------------------------------------------- GET
+    def _nicho(self) -> str | None:
+        """Canal de esta petición: el de la pieza si la ruta lleva una; si no, el que manda el selector (cabecera X-Nicho)."""
+        m = re.search(r"/(?:piezas|toma)/([0-9a-f]{6})(?:[/-]|$)", self.path.split("?")[0])
+        if m:
+            fila = db.connect().execute("SELECT nicho FROM trabajos WHERE id=?", (m.group(1),)).fetchone()
+            if fila and fila["nicho"]:
+                return fila["nicho"]
+        pedido = (self.headers.get("X-Nicho") or "").strip().lower()
+        return pedido if pedido in {n["id"] for n in nichos()} else None
+
     def do_GET(self):
         if not self._origen_ok():
             return self._rechazar()
+        with usar_nicho(self._nicho()):
+            return self._get()
+
+    def do_POST(self):
+        if not self._origen_ok():
+            return self._rechazar()
+        with usar_nicho(self._nicho()):
+            return self._post()
+
+    def _get(self):
         path = self.path.split("?")[0]
         try:
             if path in ("/", "/index.html"):
                 return self._send(200, _panel(), "text/html; charset=utf-8")
+            if path == "/api/nichos":
+                return self._json({"actual": nicho_activo(), "nichos": nichos()})
             if path == "/api/ideas":
-                lista, demo = _ideas()
-                return self._json({"ideas": lista, "demo": demo, "variantes": ideas.VARIANTES, "formatos": ideas.FORMATOS,
-                                   "plataformas": ideas.PLATAFORMAS, "carpeta": str(rutas.carpeta_base())})
+                if nicho_activo() == "gta":
+                    lista, demo = _ideas()
+                    aviso = ""
+                else:  # el Radar todavía solo vigila GTA: en los demás canales las ideas se escriben a mano
+                    lista, demo = [], False
+                    aviso = (f"El Radar de {cfg()['canal']['nombre']} aún no existe: de momento las ideas de este canal "
+                             "se añaden a mano («Añadir idea a mano»).")
+                return self._json({"ideas": lista, "demo": demo, "variantes": _variantes_del_canal(),
+                                   "formatos": ideas.FORMATOS, "plataformas": ideas.PLATAFORMAS, "aviso": aviso,
+                                   "nicho": nicho_activo(), "canal": cfg()["canal"]["nombre"],
+                                   "carpeta": str(rutas.carpeta_base())})
             if path == "/api/series":
                 from . import series
                 return self._json(series.produccion(db.connect(), 90))
@@ -144,8 +180,9 @@ class Handler(BaseHTTPRequestHandler):
                     {"nombre": "Subida a YouTube (OAuth)", "ok": bool(env("YT_REFRESH_TOKEN")), "como": "tools/get_youtube_token.py"},
                 ]})
             if path == "/api/piezas":
-                con = db.connect()
-                return self._json({"piezas": [flujo.estado(con, t["id"]) for t in db.trabajos(con)]})
+                con = db.connect()  # solo las piezas del canal elegido
+                return self._json({"piezas": [flujo.estado(con, t["id"]) for t in db.trabajos(con)
+                                              if (t.get("nicho") or "gta") == nicho_activo()]})
             m = re.match(r"^/api/piezas/([0-9a-f]{6})$", path)
             if m:
                 con = db.connect()
@@ -173,9 +210,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 503)
 
     # ---------------------------------------------------------- POST
-    def do_POST(self):
-        if not self._origen_ok():
-            return self._rechazar()
+    def _post(self):
         path = self.path.split("?")[0]
         con = db.connect()
         m = re.match(r"^/api/piezas/([0-9a-f]{6})/voz/(\d{1,2})$", path)
@@ -203,6 +238,10 @@ class Handler(BaseHTTPRequestHandler):
                     if not idea:
                         raise flujo.Bloqueado("Esa idea ya no está en la lista. Recarga la página.")
                 variante = body.get("variante") or idea.get("variante", "ultima_hora")
+                if variante not in _variantes_del_canal():
+                    raise flujo.Bloqueado(f"El formato «{variante}» no se usa en {cfg()['canal']['nombre']}.")
+                if not (cfg().get("activo") and cfg()["fabrica"].get("plataformas_por_defecto", ["tiktok"])):
+                    raise flujo.Bloqueado(f"{cfg()['canal']['nombre']} todavía no está activo para crear shorts.")
                 plats = body.get("plataformas") if isinstance(body.get("plataformas"), list) else idea.get("plataformas", [])
                 ya_existia = bool(db.trabajo_activo_de_idea(con, idea["id"]))
                 t = flujo.enviar_al_estudio(con, idea, variante, plats)
@@ -247,7 +286,7 @@ class Handler(BaseHTTPRequestHandler):
                 if cfg().get("estudio", {}).get("abrir_finder_al_terminar", True) and \
                         any("ya exportado" not in r["estado"] for r in res.values()):
                     subprocess.run(["osascript", "-e", 'display notification "Disponible en el Mac" with title '
-                                    '"Punto de Control" sound name "Glass"'], check=False, capture_output=True)
+                                    f'"{cfg()["canal"]["nombre"].title()}" sound name "Glass"'], check=False, capture_output=True)
             elif accion == "subido":
                 return self._json(flujo.marcar_subido(con, tid, str(body.get("plataforma", "")), str(body.get("url", ""))))
             elif accion == "descartar":

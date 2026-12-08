@@ -10,6 +10,7 @@ import threading
 import time
 
 from estudio import db
+from radar.config import usar_nicho
 
 from .producir import render_version
 
@@ -34,8 +35,11 @@ def procesar_una(con) -> bool:
         vid = r["id"]
         con.execute("UPDATE versiones SET intentos=intentos+1 WHERE id=?", (vid,))
         con.commit()
+        t = con.execute("SELECT t.nicho FROM versiones v JOIN trabajos t ON t.id=v.trabajo_id WHERE v.id=?",
+                        (vid,)).fetchone()
         try:
-            render_version(con, vid)
+            with usar_nicho(t["nicho"] if t else None):  # cada vídeo con la marca, voces y material de su canal
+                render_version(con, vid)
         except Exception as e:  # noqa: BLE001 — se guarda el motivo y la etapa para reintentar
             v = db.version(con, vid)
             db.actualizar_version(con, vid, estado_produccion="fallido", error=str(e)[:500],

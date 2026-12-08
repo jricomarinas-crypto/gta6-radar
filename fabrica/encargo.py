@@ -10,6 +10,7 @@ import json
 import sys
 
 from estudio import db, flujo
+from radar.config import cfg, usar_nicho
 
 from . import guion
 
@@ -44,8 +45,19 @@ def main():
     t = db.trabajo(con, args[0])
     if not t:
         raise SystemExit(f"No existe el encargo {args[0]}")
+    with usar_nicho(t.get("nicho")):
+        _detalle(con, t)
+
+
+def _detalle(con, t: dict) -> None:
     st = flujo.estado(con, t["id"])
+    c = cfg()
     print(f"ENCARGO {t['id']} · etapa: {st['etapa']} · {st['siguiente']}")
+    print(f"Canal: {c['canal']['nombre']} ({c['nicho']}) · idioma {c['canal'].get('idioma', 'es')}"
+          + (f" · aviso legal: {c['legal']['aviso_en_pantalla']}" if (c.get("legal") or {}).get("aviso_en_pantalla") else "")
+          + (f"\nFuentes primarias del canal: {', '.join(c['fuentes_primarias'])}" if c.get("fuentes_primarias") else "")
+          + (f"\nFrases prohibidas en este canal: {', '.join(c['contenido']['frases_prohibidas_extra'])}"
+             if (c.get("contenido") or {}).get("frases_prohibidas_extra") else ""))
     print(f"Idea: {t['idea'].get('titulo')}\nPor qué ahora: {t['idea'].get('por_que')}\nOrigen: {t['idea'].get('origen')}")
     print(f"Formato: {t['formato']} · variante: {st['variante']} · plataformas: {', '.join(t['plataformas'])}")
     for f in t["idea"].get("fuentes", []):

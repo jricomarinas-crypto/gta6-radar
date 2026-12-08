@@ -316,3 +316,12 @@ corte 2 (historias y prioridad explicable).
   `pistas`; el guion puede forzar `"estilo"`. 83 pruebas OK. Detalle en `docs/estilos-arena-cartel.md`.
 - Limitaciones: los guiones demo son de ejemplo (no publicar); arena sale a -15,3 LUFS (dentro del margen de ±2).
 
+
+## Megaprompt 3.0 «Estudio Total» — decisiones de Rico (26-nov-2026)
+Documento: `docs/megaprompt-3.0.pdf` (manda sobre el traspaso; sustituye sus secciones 20–24).
+Estado al empezar: `main` limpia, 13 commits sin subir, pyflakes sin errores, 83 pruebas en verde.
+
+| # | Pregunta (§17) | Respuesta de Rico |
+|---|---|---|
+| 1 | ¿Orden economía → educación → Extremadura → infantil, con GTA en mantenimiento? | **Sí** (26-nov) |
+| 2 | Nombre de cada canal | Economía: **Richonomy** · Extremadura: **Iberia Vibes** · Educación: pendiente · Infantil: pendiente (26-nov). Falta: si existen en YouTube y si hay Gmail por marca |

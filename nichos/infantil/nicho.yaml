@@ -1,0 +1,28 @@
+# ============================================================
+#  NICHO «infantil» — nombre pendiente (Megaprompt 3.0 §14.3 y traspaso §21.3)
+#  Cumplimiento BLOQUEANTE: canal aparte, entero «creado para niños», sin TikTok ni Instagram para niños.
+#  No se activa sin la revisión de cumplimiento y el OK explícito de Rico.
+# ============================================================
+
+id: infantil
+activo: false
+prioridad: 4
+
+canal:
+  nombre: "INFANTIL (nombre pendiente)"
+  idioma: "es-ES"
+  zona_horaria: "Europe/Madrid"
+
+publico: {tipo: infantil, etapa_inicial: "E2 (2–3 años)"}
+
+contenido:
+  formatos: ["cancion", "cuento", "aprende", "dibuja_conmigo", "adivina", "rutina"]
+  estilo: "cuento"       # pendiente de construir
+
+legal: {perfil: infantil, made_for_kids: true}
+
+fabrica:
+  carpeta_base: "~/Movies/Infantil"
+  plataformas_por_defecto: []   # nada de TikTok ni Shorts para niños; solo su canal de YouTube
+  presentadores: "no"
+  material_oficial: false

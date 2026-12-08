@@ -1,0 +1,274 @@
+# ============================================================
+#  NICHO «gta» — Punto de Control (GTA 6)
+#  Lo propio del canal de GTA: marca, Radar, podcast, Fábrica y streams.
+#  Se suma encima de config.yaml (global) y nichos/_base.yaml (radar/config.py).
+# ============================================================
+
+id: gta
+activo: true
+prioridad: mantenimiento   # Megaprompt 3.0: GTA sigue, pero ya no es la prioridad
+
+canal:
+  nombre: "PUNTO DE CONTROL"          # marca que aparece en vídeos y miniaturas
+  subtitulo: "El podcast de GTA 6"
+  idioma: "es-419"                    # español latinoamericano
+  zona_horaria: "America/Mexico_City" # para fechas dentro del vídeo
+  lanzamiento: "2026-11-19"           # fecha de lanzamiento de GTA VI (cuenta atrás del panel)
+
+# ------------------------------------------------------------
+#  RADAR — qué vigila y cómo puntúa
+# ------------------------------------------------------------
+radar:
+  # Búsquedas en YouTube. Se van rotando: cada ejecución usa unas pocas.
+  # Google permite 100 búsquedas/día por proyecto → no subas mucho busquedas_por_ejecucion.
+  palabras_clave:
+    - "GTA 6"
+    - "GTA VI"
+    - "GTA 6 español"
+    - "GTA 6 gameplay"
+    - "GTA 6 noticias"
+    - "GTA 6 mapa"
+    - "GTA 6 filtración"
+    - "GTA 6 leak"
+    - "GTA 6 PS5 Pro"
+    - "GTA 6 PC"
+    - "GTA 6 FPS"
+    - "GTA 6 Lucia Jason"
+    - "GTA 6 vs GTA 5"
+    - "Grand Theft Auto VI"
+    - "GTA 6 secretos"
+    - "GTA 6 review"
+  busquedas_por_ejecucion: 3          # 3 x 24 ejecuciones = 72 búsquedas/día (límite 100)
+  ventana_busqueda_horas: 48          # solo vídeos publicados en las últimas N horas
+  seguimiento_dias: 7                 # actualiza métricas de vídeos de los últimos N días
+  regiones_tendencias: ["MX", "ES", "AR", "CO", "US"]   # tendencias de Gaming por país (1 unidad cada una)
+
+  # Canales que se vigilan SIEMPRE (barato: 1 unidad por canal).
+  # Añade aquí los creadores de GTA que quieras seguir, con su @handle de YouTube.
+  canales_oficiales:
+    - "@RockstarGames"
+  creadores_prioritarios: []
+
+  # Radar masivo: vigila por RSS (gratis, sin cuota) los canales que más publican y rinden con GTA 6.
+  # La lista se rellena sola con los creadores que va encontrando el Radar.
+  vigilancia:
+    activar: true
+    max_canales: 200
+    min_videos_14d: 2                 # vídeos de GTA 6 en 14 días para entrar en la lista
+  #  - "@TuCreadorFavorito"
+
+  # Medios por RSS (gratis). Google News filtra ya por "GTA 6".
+  medios_rss:
+    - nombre: "Google News · Latam"
+      url: "https://news.google.com/rss/search?q=%22GTA+6%22+OR+%22GTA+VI%22+OR+%22Grand+Theft+Auto+VI%22+when:2d&hl=es-419&gl=MX&ceid=MX:es-419"
+      idioma: "es"
+    - nombre: "Google News · España"
+      url: "https://news.google.com/rss/search?q=%22GTA+6%22+OR+%22GTA+VI%22+when:2d&hl=es&gl=ES&ceid=ES:es"
+      idioma: "es"
+    - nombre: "Google News · EE. UU."
+      url: "https://news.google.com/rss/search?q=%22GTA+6%22+OR+%22GTA+VI%22+OR+%22Grand+Theft+Auto+VI%22+when:2d&hl=en-US&gl=US&ceid=US:en"
+      idioma: "en"
+    - nombre: "VGC"
+      url: "https://www.videogameschronicle.com/feed/"
+      idioma: "en"
+    - nombre: "Eurogamer"
+      url: "https://www.eurogamer.net/feed"
+      idioma: "en"
+    - nombre: "Vandal"
+      url: "https://vandal.elespanol.com/xml.cgi"
+      idioma: "es"
+    - nombre: "3DJuegos"
+      url: "https://www.3djuegos.com/feedburner.xml"
+      idioma: "es"
+    - nombre: "IGN España"
+      url: "https://es.ign.com/feed.xml"
+      idioma: "es"
+    - nombre: "VidaExtra"
+      url: "https://www.vidaextra.com/feedburner.xml"
+      idioma: "es"
+    - nombre: "Push Square"
+      url: "https://www.pushsquare.com/feeds/latest"
+      idioma: "en"
+    - nombre: "Pure Xbox"
+      url: "https://www.purexbox.com/feeds/latest"
+      idioma: "en"
+    - nombre: "Insider Gaming"
+      url: "https://insider-gaming.com/feed/"
+      idioma: "en"
+
+  # Palabras que marcan que algo es de GTA 6 (para filtrar medios y vídeos)
+  filtro_gta6: ["gta 6", "gta vi", "gta6", "grand theft auto vi", "grand theft auto 6", "leonida", "lucia caminos", "jason duval"]
+
+  # Comentarios: se leen los de los vídeos top para sacar las preguntas de la comunidad
+  comentarios_videos_top: 5
+  comentarios_por_video: 60
+
+  # Umbrales de alertas
+  alertas:
+    viral_vistas_por_hora: 20000      # vídeo explotando
+    emergente_max_suscriptores: 50000 # creador "pequeño"
+    emergente_ratio_vistas_subs: 2.0  # vistas del vídeo / suscriptores del canal
+    emergente_min_vistas: 20000
+    tema_crecimiento: 2.0             # un tema crece x2 respecto al día anterior
+    tema_min_items: 6
+    severidad_minima_notificar: "high"  # low | medium | high | critical
+
+  # Pesos del score global (deben sumar 1)
+  pesos:
+    momentum: 0.35
+    engagement: 0.25
+    relevancia: 0.15
+    autoridad: 0.10
+    novedad: 0.10
+    riesgo: 0.05
+
+  clasificar_max_por_ejecucion: 120   # vídeos/noticias nuevos que pasa por la IA en cada ejecución
+
+# ------------------------------------------------------------
+#  PODCAST
+# ------------------------------------------------------------
+podcast:
+  duracion_minutos: 9                 # duración objetivo del episodio largo
+  shorts_por_episodio: 3              # cortes verticales sacados del episodio
+  shorts_duracion_max: 75             # segundos
+
+  # Shorts sueltos (además del episodio): Leo y Sofi sobre lo más caliente del Radar.
+  # Se lanzan 2 veces al día desde .github/workflows/shorts.yml y suben en privado.
+  shorts_diarios:
+    activar: true
+    por_ejecucion: 2
+
+  # Formatos que se van alternando para que el canal no parezca una plantilla
+  formatos:
+    - id: "noticias"
+      descripcion: "Repaso de lo más importante de las últimas 48 h, de más a menos relevante."
+    - id: "a_fondo"
+      descripcion: "Un solo tema explicado a fondo (p. ej. rendimiento y FPS, mapa, PC)."
+    - id: "verdad_o_bulo"
+      descripcion: "Los rumores que circulan, uno a uno: confirmado, probable o bulo, y por qué."
+    - id: "debate"
+      descripcion: "Los dos presentadores defienden posturas opuestas sobre un tema caliente."
+    - id: "comunidad"
+      descripcion: "Respuestas a las preguntas que más se repiten en comentarios."
+    - id: "gta5_vs_gta6"
+      descripcion: "Qué cambia respecto a GTA 5 en un aspecto concreto, con datos."
+
+  presentadores:
+    - id: "A"
+      nombre: "Leo"
+      rol: "Analista"
+      personalidad: "Tranquilo y preciso. Le encantan los datos técnicos, el rendimiento y separar hechos de rumores. Humor seco."
+      voz_edge: "es-MX-JorgeNeural"
+      voz_elevenlabs: ""              # pega aquí el voice_id si usas ElevenLabs
+      color: "#19D3DA"
+      avatar: "assets/hosts/leo.png"  # opcional; si no existe se dibuja uno
+    - id: "B"
+      nombre: "Sofi"
+      rol: "Fan de la saga"
+      personalidad: "Jugadora desde Vice City. Mucha energía, hace las preguntas que se hace la comunidad, cuenta anécdotas de GTA 5 y no se calla una opinión."
+      voz_edge: "es-MX-DaliaNeural"
+      voz_elevenlabs: ""
+      color: "#FF3D8B"
+      avatar: "assets/hosts/sofi.png"
+
+  voz:
+    proveedor: "edge"                 # edge (gratis) | elevenlabs (premium) | offline (robótica, solo pruebas)
+    velocidad: "+6%"
+    elevenlabs_modelo: "eleven_multilingual_v2"
+
+  # Cómo pronunciar ciertas palabras (solo afecta a la voz, no a los subtítulos)
+  pronunciacion:
+    "GTA VI": "GTA seis"
+    "GTA 6": "GTA seis"
+    "GTA V": "GTA cinco"
+    "GTA 5": "GTA cinco"
+    "PS5 Pro": "PlayStation 5 Pro"
+    "PS5": "PlayStation 5"
+    "PS4": "PlayStation 4"
+    "FPS": "efe pe ese"
+    "fps": "efe pe ese"
+    "Xbox Series X|S": "Xbox Series X y S"
+    "Take-Two": "Teik Tu"
+
+  musica_fondo: "assets/music/fondo.mp3"   # opcional (sin copyright). Si no existe, sin música
+  musica_volumen_db: -24
+
+  subida:
+    activar: true
+    privacidad: "private"             # private | unlisted | public (public solo tras la auditoría de Google)
+    categoria_id: "20"                # Gaming
+    contenido_sintetico: true         # etiqueta obligatoria de YouTube para voces/IA realistas
+    subir_shorts: true
+
+# ------------------------------------------------------------
+#  FÁBRICA Y ESTUDIO (plan v2 · hitos H1 y H2)
+#  python -m estudio  → http://localhost:8080 (pestaña Fábrica)
+# ------------------------------------------------------------
+fabrica:
+  carpeta_base: "~/Movies/Punto de Control"   # o una carpeta de iCloud Drive para verlos en el iPhone
+  pack_del_dia: 5
+  plataformas_por_defecto: ["tiktok", "shorts"]
+  duraciones:                                 # segundos [mínimo, máximo] para el control de calidad
+    tiktok: [25, 45]
+    tiktok_larga: [61, 75]
+    shorts: [25, 60]
+  volumen_lufs: -14
+  presentadores: "animados"         # animados (Leo y Sofi comentan en el vídeo, solo con voz sintética) | no
+  estilo: "impacto"                 # impacto (letra Anton, animaciones: fabrica/animar.py) | clasico (fotogramas fijos)
+  material_oficial: true            # usar las imágenes y clips oficiales de Rockstar (assets/oficial/) con crédito; decisión de Javier 18-nov-2026
+  fondo_por_defecto: "video"        # video (Miami/Florida real de Pexels o assets/broll/) | grafico
+  voz_por_defecto: "propia"         # propia (la grabas en el Estudio) | sintetica (Leo y Sofi, Edge TTS)
+  broll:
+    busquedas: ["Miami beach", "Miami night neon", "Miami skyline", "Florida highway", "Florida everglades", "palm trees sunset"]
+    excluir: ["gta", "rockstar", "gameplay", "game", "trailer", "playstation", "xbox"]
+  # Kits del calendario: ideas que aparecen arriba en la Fábrica mientras dura su ventana (hora de España).
+  # Los datos (horas, precios) NO van aquí: se verifican en la web al escribir cada guion.
+  kits:
+    - id: "kit-hora-por-pais"
+      titulo: "A qué hora se juega GTA 6 en cada país"
+      formato: "lista_pais"
+      por_que: "Cuenta atrás: la duda más buscada antes del desbloqueo"
+      desde: "2026-11-16 00:00"
+      hasta: "2026-11-19 08:00"
+    - id: "kit-primeros-paises"
+      titulo: "Ya juegan en Nueva Zelanda: lo que cuentan sin spoilers"
+      formato: "ultima_hora"
+      por_que: "Primeros países jugando mientras Latinoamérica espera"
+      desde: "2026-11-18 12:00"
+      hasta: "2026-11-19 08:00"
+    - id: "kit-bulos-lanzamiento"
+      titulo: "Verdad o bulo: los rumores del día del lanzamiento"
+      formato: "verdad_bulo"
+      por_que: "En las horas previas circulan más bulos que nunca"
+      desde: "2026-11-17 00:00"
+      hasta: "2026-11-20 00:00"
+    - id: "kit-desbloqueo-espana"
+      titulo: "GTA 6 ya está disponible en España: primeras impresiones"
+      formato: "ultima_hora"
+      por_que: "Desbloqueo en España a las 0:00 del 19"
+      desde: "2026-11-18 23:30"
+      hasta: "2026-11-19 12:00"
+    - id: "kit-ya-en-mexico"
+      titulo: "Ya puedes jugar en México: qué hacer en la primera hora"
+      formato: "lista_pais"
+      por_que: "Desbloqueo en Ciudad de México hacia las 7:00 del 19 (hora de España)"
+      desde: "2026-11-19 06:30"
+      hasta: "2026-11-20 06:00"
+    - id: "kit-primer-finde"
+      titulo: "Las dudas más buscadas del primer fin de semana"
+      formato: "verdad_bulo"
+      por_que: "Primer fin de semana: picos de búsquedas de dudas y trucos"
+      desde: "2026-11-20 12:00"
+      hasta: "2026-11-23 23:59"
+
+# ------------------------------------------------------------
+#  STREAMS — TikToks con momentos de directos de GTA 6 (docs/modulo-streams.md)
+# ------------------------------------------------------------
+streams:
+  activo: true
+  permitir_cita: false            # decisión de Javier (18-nov): solo streamers con permiso (P1)
+  cita_max_segundos_seguidos: 20  # solo aplica si permitir_cita: true (P2)
+  cita_max_proporcion: 0.5
+  clip_max_segundos: 40           # tramo máximo del clip en una pieza P1
+  modelo_whisper: "small"         # transcripción local (faster-whisper)
+  palabras_spoiler: ["final", "ending", "spoiler", "muere", "muerte de", "créditos", "última misión", "epílogo"]

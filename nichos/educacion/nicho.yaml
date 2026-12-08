@@ -1,0 +1,26 @@
+# ============================================================
+#  NICHO «educacion» — nombre pendiente (Megaprompt 3.0 §14.2)
+#  Promesa: «Lo que no te contaron en clase, contado como una película». Público 13–40 (no es canal infantil).
+# ============================================================
+
+id: educacion
+activo: false
+prioridad: 2
+
+canal:
+  nombre: "EDUCACIÓN (nombre pendiente)"
+  idioma: "es-ES"
+  zona_horaria: "Europe/Madrid"
+
+publico: {tipo: adulto, edad: "13-40"}
+
+contenido:
+  series: ["¿Por qué…?", "Historias que cambiaron el mundo", "Cómo funciona", "Actualidad explicada"]
+  estilo: "documental"   # pendiente de construir
+
+legal: {perfil: adulto, made_for_kids: false}
+
+fabrica:
+  carpeta_base: "~/Movies/Educacion"
+  presentadores: "no"
+  material_oficial: false

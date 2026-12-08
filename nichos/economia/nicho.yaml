@@ -1,0 +1,38 @@
+# ============================================================
+#  NICHO «economia» — Richonomy (Megaprompt 3.0 §14.1)
+#  Promesa: «Entiende en 10 minutos lo que tu banco no te explica».
+#  Estado: F0 (cimientos). Aún no tiene Radar ni estilos propios; se irán añadiendo por fases.
+# ============================================================
+
+id: economia
+activo: false          # se enciende cuando Rico dé el OK al primer vídeo de prueba
+prioridad: 1             # orden confirmado por Rico el 26-nov: economía → educación → Extremadura → infantil
+
+canal:
+  nombre: "RICHONOMY"
+  subtitulo: "La economía que te afecta esta semana"
+  idioma: "es-ES"
+  zona_horaria: "Europe/Madrid"
+
+publico: {tipo: adulto, edad: "18-45", paises: ["ES", "MX", "AR", "CO"]}
+
+contenido:
+  series: ["El número de la semana", "Experimento: un año con…", "¿Qué harías tú?", "El error caro", "La economía de…"]
+  estilo: "pizarra"      # pendiente de construir (fase F4); mientras tanto, «cartel»
+  voz: "Rico"
+  etiquetas: ["CONFIRMADO", "REPORTADO", "ESTIMACIÓN", "OPINIÓN"]
+  frases_prohibidas_extra: ["hazte rico", "dinero fácil", "rentabilidad asegurada", "sin riesgo"]
+
+fuentes_primarias: ["ine.es", "bde.es", "ecb.europa.eu", "cnmv.es", "agenciatributaria.es"]
+
+legal:
+  perfil: finanzas
+  aviso_en_pantalla: "Contenido educativo. No es asesoramiento financiero."
+  cripto: false          # por defecto, nada de cripto (Circular 1/2022 de la CNMV)
+  made_for_kids: false
+
+fabrica:
+  carpeta_base: "~/Movies/Richonomy"
+  plataformas_por_defecto: ["tiktok", "shorts"]
+  presentadores: "no"
+  material_oficial: false

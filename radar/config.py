@@ -1,4 +1,4 @@
-"""Carga de configuración (config.yaml) y variables de entorno (.env / Secrets)."""
+"""Carga de configuración por capas (config.yaml + nichos/<canal>/nicho.yaml) y variables de entorno (.env / Secrets)."""
 from __future__ import annotations
 
 import os
@@ -28,10 +28,60 @@ def _load_dotenv() -> None:
 _load_dotenv()
 
 
-@lru_cache(maxsize=1)
-def cfg() -> dict:
-    with open(ROOT / "config.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+NICHOS_DIR = ROOT / "nichos"
+
+
+def _leer_yaml(ruta: Path) -> dict:
+    if not ruta.exists():
+        return {}
+    with open(ruta, encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def _fusionar(base: dict, encima: dict) -> dict:
+    """Mezcla dos diccionarios: lo de «encima» gana; los diccionarios anidados se mezclan clave a clave."""
+    out = dict(base)
+    for k, v in encima.items():
+        out[k] = _fusionar(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def nicho_activo(nicho: str | None = None) -> str:
+    """Qué canal (nicho) se usa: el que se pasa, si no la variable PC_NICHO, si no nicho_por_defecto, si no «gta»."""
+    return (nicho or os.environ.get("PC_NICHO") or _leer_yaml(ROOT / "config.yaml").get("nicho_por_defecto")
+            or "gta").strip().lower()
+
+
+def nichos() -> list[dict]:
+    """Lista de canales con su ficha básica (id, nombre, activo, prioridad), en el orden de nichos/."""
+    out = []
+    for d in sorted(p for p in NICHOS_DIR.iterdir() if (p / "nicho.yaml").exists()) if NICHOS_DIR.exists() else []:
+        n = _leer_yaml(d / "nicho.yaml")
+        out.append({"id": n.get("id", d.name), "nombre": (n.get("canal") or {}).get("nombre", d.name),
+                    "activo": bool(n.get("activo", False)), "prioridad": n.get("prioridad")})
+    return out
+
+
+@lru_cache(maxsize=16)
+def _cfg(nicho: str) -> dict:
+    ruta = NICHOS_DIR / nicho / "nicho.yaml"
+    if not ruta.exists():
+        raise SystemExit(f"No existe el canal «{nicho}» (falta {ruta.relative_to(ROOT)}).")
+    capas = [_leer_yaml(ROOT / "config.yaml"), _leer_yaml(NICHOS_DIR / "_base.yaml"), _leer_yaml(ruta)]
+    out: dict = {}
+    for c in capas:
+        out = _fusionar(out, c)
+    out["nicho"] = nicho
+    return out
+
+
+def cfg(nicho: str | None = None) -> dict:
+    """Configuración por capas: config.yaml (común) → nichos/_base.yaml → nichos/<nicho>/nicho.yaml.
+    Sin nicho se usa nicho_activo() (por defecto «gta», que da lo mismo que el antiguo config.yaml)."""
+    return _cfg(nicho_activo(nicho))
+
+
+cfg.cache_clear = _cfg.cache_clear  # type: ignore[attr-defined]
 
 
 def env(name: str, required: bool = False) -> str | None:

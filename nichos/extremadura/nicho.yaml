@@ -1,0 +1,27 @@
+# ============================================================
+#  NICHO «extremadura» — Iberia Vibes, silent luxury (Megaprompt 3.0 §14.4)
+#  Promesa: «La Extremadura que no sale en las guías, a la velocidad de la piedra».
+# ============================================================
+
+id: extremadura
+activo: false
+prioridad: 3
+
+canal:
+  nombre: "IBERIA VIBES"
+  idioma: "es-ES"
+  zona_horaria: "Europe/Madrid"
+
+publico: {tipo: adulto, paises: ["ES", "US", "GB", "DE", "FR"]}
+
+contenido:
+  formatos: ["capitulo", "ritual", "estacion", "ambiente", "postal"]
+  estilo: "sereno"       # pendiente de construir
+  subtitulos_extra: ["en"]
+
+legal: {perfil: territorio, made_for_kids: false}
+
+fabrica:
+  carpeta_base: "~/Movies/Iberia Vibes"
+  presentadores: "no"
+  material_oficial: false

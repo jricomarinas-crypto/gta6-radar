@@ -1,0 +1,8 @@
+# ============================================================
+#  BASE COMÚN DE TODOS LOS CANALES
+#  Orden de lectura (radar/config.py): config.yaml → este archivo → nichos/<id>/nicho.yaml.
+#  Aquí solo van valores que valen para cualquier canal; cada nicho.yaml los puede cambiar.
+#  Ojo: lo que pongas aquí también le llega a «gta» si su nicho.yaml no lo dice.
+# ============================================================
+
+activo: false            # un canal nuevo nace apagado hasta que Rico lo active
